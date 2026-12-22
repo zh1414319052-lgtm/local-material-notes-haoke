@@ -61,6 +61,20 @@ class _SettingsNotesTilesPageState extends ConsumerState<SettingsNotesTilesPage>
     setState(() {});
   }
 
+  /// Toggles the setting to show creation/edition dates on note tiles.
+  Future<void> _toggleShowNoteDate(bool toggled) async {
+    await PreferenceKey.showNoteDate.set(toggled);
+
+    setState(() {});
+  }
+
+  /// Toggles the setting to show the quick filter bar on the notes home screen.
+  Future<void> _toggleShowHomeFilterBar(bool toggled) async {
+    await PreferenceKey.showHomeFilterBar.set(toggled);
+
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final showTilesBackground = PreferenceKey.showTilesBackground.preferenceOrDefault;
@@ -69,6 +83,8 @@ class _SettingsNotesTilesPageState extends ConsumerState<SettingsNotesTilesPage>
     final showTitlesOnlyDisableInSearchView = PreferenceKey.showTitlesOnlyDisableInSearchView.preferenceOrDefault;
     final maximumContentPreviewLines = PreferenceKey.maximumContentPreviewLines.preferenceOrDefault;
     final showNoteTypeIcon = PreferenceKey.showNoteTypeIcon.preferenceOrDefault;
+    final showNoteDate = PreferenceKey.showNoteDate.preferenceOrDefault;
+    final showHomeFilterBar = PreferenceKey.showHomeFilterBar.preferenceOrDefault;
 
     return Scaffold(
       appBar: TopNavigation(appbar: BasicAppBar(title: context.l.navigation_settings_notes_tiles)),
@@ -133,6 +149,20 @@ class _SettingsNotesTilesPageState extends ConsumerState<SettingsNotesTilesPage>
                     description: Text(context.l.settings_show_note_type_icon_description),
                     toggled: showNoteTypeIcon,
                     onChanged: _toggleShowNoteTypeIcon,
+                  ),
+                  SettingSwitchTile(
+                    icon: SettingTileIcon(Icons.schedule),
+                    title: Text(context.l.settings_show_note_date),
+                    description: Text(context.l.settings_show_note_date_description),
+                    toggled: showNoteDate,
+                    onChanged: _toggleShowNoteDate,
+                  ),
+                  SettingSwitchTile(
+                    icon: SettingTileIcon(Icons.filter_list),
+                    title: Text(context.l.settings_show_home_filter_bar),
+                    description: Text(context.l.settings_show_home_filter_bar_description),
+                    toggled: showHomeFilterBar,
+                    onChanged: _toggleShowHomeFilterBar,
                   ),
                 ],
               ),

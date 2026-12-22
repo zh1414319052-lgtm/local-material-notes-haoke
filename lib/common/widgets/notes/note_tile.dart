@@ -16,7 +16,9 @@ import '../../constants/paddings.dart';
 import '../../constants/sizes.dart';
 import '../../enums/swipe_direction.dart';
 import '../../extensions/color_extension.dart';
+import '../../extensions/date_time_extensions.dart';
 import '../../preferences/enums/layout.dart';
+import '../../preferences/enums/sort_method.dart';
 import '../../preferences/enums/swipe_actions/archived_swipe_action.dart';
 import '../../preferences/enums/swipe_actions/available_swipe_action.dart';
 import '../../preferences/enums/swipe_actions/deleted_swipe_action.dart';
@@ -245,6 +247,8 @@ class _NoteTileState extends ConsumerState<NoteTile> {
     final showTitlesOnly = PreferenceKey.showTitlesOnly.preferenceOrDefault;
     final showTilesBackground = PreferenceKey.showTilesBackground.preferenceOrDefault;
     final showNoteTypeIcon = PreferenceKey.showNoteTypeIcon.preferenceOrDefault;
+    final showNoteDate = PreferenceKey.showNoteDate.preferenceOrDefault;
+    final sortMethod = SortMethod.fromPreference();
     final showTitlesOnlyDisableInSearchView = PreferenceKey.showTitlesOnlyDisableInSearchView.preferenceOrDefault;
     final disableSubduedNoteContentPreview = PreferenceKey.disableSubduedNoteContentPreview.preferenceOrDefault;
     final maximumContentPreviewLines = PreferenceKey.maximumContentPreviewLines.preferenceOrDefault;
@@ -349,6 +353,17 @@ class _NoteTileState extends ConsumerState<NoteTile> {
                                   ),
 
                           if (hasVisibleLabels) ...[const Gap(4), NoteTileLabelsList(note: widget.note)],
+                          if (showNoteDate) ...[
+                            const Gap(6),
+                            Text(
+                              (sortMethod == SortMethod.createdDate ? widget.note.createdTime : widget.note.editedTime)
+                                  .compactTileDate(context),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            ),
+                          ],
                         ],
                       ),
                     ),

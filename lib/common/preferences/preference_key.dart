@@ -29,10 +29,13 @@ enum PreferenceKey<T extends Object> {
   showTitlesOnlyDisableInSearchView<bool>(true),
   maximumContentPreviewLines<int>(3),
   showNoteTypeIcon<bool>(true),
+  showNoteDate<bool>(true),
+  showHomeFilterBar<bool>(true),
 
   // Behavior
   confirmBeforeExiting<bool>(false),
   confirmations<String>('irreversible'),
+  shareFormat<String>('ask'),
   autoRemoveFromBinDelay<int>(neverDelay, backup: false),
   swipeRightAction<String>('delete'),
   swipeLeftAction<String>('archive'),
@@ -45,6 +48,7 @@ enum PreferenceKey<T extends Object> {
   editorModeButton<bool>(true),
   openEditorReadingMode<bool>(false),
   focusTitleOnNewNote<bool>(false),
+  showEditorWordCount<bool>(true),
 
   // Labels
   enableLabels<bool>(true),
@@ -56,6 +60,7 @@ enum PreferenceKey<T extends Object> {
   // Backup
   enableAutoExport<bool>(true),
   autoExportFrequency<int>(3),
+  autoExportMaxBackups<int>(10),
   autoExportEncryption<bool>(false, backup: false),
   autoExportPassword<String>('', secure: true, backup: false),
   autoExportDirectory<String>('', backup: false),

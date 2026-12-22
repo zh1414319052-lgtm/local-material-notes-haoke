@@ -8,6 +8,7 @@ import '../../../common/extensions/build_context_extension.dart';
 import '../../../common/navigation/app_bars/basic_app_bar.dart';
 import '../../../common/navigation/top_navigation.dart';
 import '../../../common/preferences/enums/confirmations.dart';
+import '../../../common/preferences/enums/share_format.dart';
 import '../../../common/preferences/enums/swipe_actions/archived_swipe_action.dart';
 import '../../../common/preferences/enums/swipe_actions/available_swipe_action.dart';
 import '../../../common/preferences/enums/swipe_actions/deleted_swipe_action.dart';
@@ -36,6 +37,13 @@ class _SettingsBehaviorPageState extends ConsumerState<SettingsBehaviorPage> {
   /// Sets which confirmations should be shown to [confirmations].
   Future<void> submittedConfirmations(Confirmations confirmations) async {
     await PreferenceKey.confirmations.set(confirmations.name);
+
+    setState(() {});
+  }
+
+  /// Sets which format should be used when copying or sharing formatted notes.
+  Future<void> submittedShareFormat(ShareFormat format) async {
+    await PreferenceKey.shareFormat.set(format.name);
 
     setState(() {});
   }
@@ -93,6 +101,7 @@ class _SettingsBehaviorPageState extends ConsumerState<SettingsBehaviorPage> {
   Widget build(BuildContext context) {
     final confirmBeforeExiting = PreferenceKey.confirmBeforeExiting.preferenceOrDefault;
     final confirmations = Confirmations.fromPreference();
+    final shareFormat = ShareFormat.fromPreference();
     final autoRemoveFromBinDelay = PreferenceKey.autoRemoveFromBinDelay.preferenceOrDefault;
 
     final availableSwipeActionsPreferences = (
@@ -144,6 +153,18 @@ class _SettingsBehaviorPageState extends ConsumerState<SettingsBehaviorPage> {
                         .toList(),
                     initialOption: confirmations,
                     onSubmitted: submittedConfirmations,
+                  ),
+                  SettingSingleOptionTile.detailed(
+                    icon: SettingTileIcon(Icons.ios_share),
+                    title: Text(context.l.settings_share_format),
+                    value: SettingTileValue(shareFormat.title(context)),
+                    description: Text(context.l.settings_share_format_description),
+                    dialogTitle: context.l.settings_share_format,
+                    options: ShareFormat.values
+                        .map((format) => (value: format, title: format.title(context), subtitle: null))
+                        .toList(),
+                    initialOption: shareFormat,
+                    onSubmitted: submittedShareFormat,
                   ),
                   SettingCustomSliderTile(
                     icon: SettingTileIcon(Icons.auto_delete),

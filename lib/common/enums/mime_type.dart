@@ -6,6 +6,9 @@ enum MimeType {
   /// Markdown text files.
   markdown('text/markdown', 'Markdown files', 'md'),
 
+  /// Plain text files.
+  plainText('text/plain', 'Plain text files', 'txt'),
+
   /// ZIP archive files.
   zip('application/zip', 'ZIP files', 'zip'),
 

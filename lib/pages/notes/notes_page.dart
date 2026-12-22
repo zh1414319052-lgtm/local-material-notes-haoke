@@ -17,6 +17,7 @@ import '../../models/note/note_status.dart';
 import '../../models/note/types/note_type.dart';
 import '../../providers/notifiers/notifiers.dart';
 import 'widgets/add_note_fab.dart';
+import 'widgets/notes_filter_bar.dart';
 
 /// List of available notes.
 class NotesPage extends ConsumerStatefulWidget {
@@ -35,6 +36,8 @@ class NotesPage extends ConsumerStatefulWidget {
 }
 
 class _NotesPageState extends ConsumerState<NotesPage> {
+  HomeNoteFilter _filter = const HomeNoteFilter();
+
   @override
   void initState() {
     super.initState();
@@ -108,6 +111,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   @override
   Widget build(BuildContext context) {
     final availableNotesTypes = NoteType.available;
+    final showFilterBar = PreferenceKey.showHomeFilterBar.preferenceOrDefault;
 
     return Scaffold(
       key: widget.label == null ? notesPageScaffoldKey : labeledNotesPageScaffoldKey,
@@ -125,7 +129,27 @@ class _NotesPageState extends ConsumerState<NotesPage> {
           return PopScope(
             canPop: canPop,
             onPopInvokedWithResult: (didPop, result) => onPopInvoked(didPop),
-            child: NotesList(notesStatus: NoteStatus.available, label: widget.label),
+            child: Column(
+              children: [
+                if (showFilterBar)
+                  NotesFilterBar(
+                    filter: _filter,
+                    showLabelChips: widget.label == null,
+                    onChanged: (next) {
+                      setState(() {
+                        _filter = next;
+                      });
+                    },
+                  ),
+                Expanded(
+                  child: NotesList(
+                    notesStatus: NoteStatus.available,
+                    label: widget.label,
+                    filterPredicate: (showFilterBar && _filter.isActive) ? _filter.matches : null,
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

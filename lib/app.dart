@@ -1,14 +1,17 @@
 import 'dart:async';
 
 import 'package:after_layout/after_layout.dart';
+import 'package:collection/collection.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:fleather/fleather.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_checklist/checklist.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'common/actions/backup.dart';
+import 'common/actions/notes/add.dart';
 import 'common/constants/constants.dart';
 import 'common/enums/supported_language.dart';
 import 'common/extensions/build_context_extension.dart';
@@ -16,15 +19,20 @@ import 'common/extensions/locale_extension.dart';
 import 'common/preferences/preference_key.dart';
 import 'common/preferences/watched_preferences.dart';
 import 'common/system_utils.dart';
+import 'common/types.dart';
 import 'common/ui/theme_utils.dart';
 import 'l10n/app_localizations/app_localizations.g.dart';
 import 'l10n/fallback_localization_delegate.dart';
+import 'models/note/types/note_type.dart';
+import 'navigation/navigation_routes.dart';
 import 'navigation/router.dart';
 import 'providers/labels/labels_list/labels_list_provider.dart';
 import 'providers/labels/labels_navigation/labels_navigation_provider.dart';
 import 'providers/notifiers/notifiers.dart';
 import 'providers/preferences/preferences_provider.dart';
 import 'services/backup/auto_backup_service.dart';
+import 'services/notes/notes_service.dart';
+import 'services/widget/home_widget_service.dart';
 
 /// MaterialNotes application.
 class App extends ConsumerStatefulWidget {
@@ -65,6 +73,8 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBi
     // Using the context provided by afterFirstLayout doesn't work
     SystemUtils().setQuickActions(rootNavigatorKey.currentContext!);
 
+    unawaited(HomeWidgetService().attachActionHandler(_handleWidgetAction));
+
     // Don't ask for the backup directory over the note opened with the shared data, it will be asked at the next launch
     if (await _launchedByShare) {
       return;
@@ -78,6 +88,43 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBi
     }
 
     await warnIfAutoExportFailed(rootNavigatorKey.currentContext!);
+  }
+
+  /// Handles launch actions triggered from the Android home-screen App Widgets.
+  void _handleWidgetAction(Map<String, String?> payload) {
+    unawaited(_processWidgetAction(payload));
+  }
+
+  Future<void> _processWidgetAction(Map<String, String?> payload) async {
+    final navContext = rootNavigatorKey.currentContext;
+    if (navContext == null || !navContext.mounted) {
+      return;
+    }
+
+    final action = payload['action'];
+    if (action == 'create_note') {
+      final typeName = payload['noteType'];
+      final noteType = NoteType.values.firstWhereOrNull((t) => t.name == typeName) ?? NoteType.plainText;
+      unawaited(addNote(navContext, globalRef, noteType: noteType));
+    } else if (action == 'open_note') {
+      final noteId = payload['noteId'];
+      if (noteId == null || noteId.isEmpty) {
+        return;
+      }
+
+      final notes = await NotesService().getAllAvailable();
+      final target = notes.firstWhereOrNull((note) => note.id == noteId);
+      final currentNavContext = rootNavigatorKey.currentContext;
+      if (target == null || currentNavContext == null || !currentNavContext.mounted) {
+        return;
+      }
+
+      isEditModeNotifier.value = !PreferenceKey.openEditorReadingMode.preferenceOrDefault;
+      currentNoteNotifier.value = target;
+      lockNoteNotifier.value = target.requiresAuthentication;
+      final EditorPageExtra extra = (isNewNote: false);
+      unawaited(currentNavContext.pushNamed(NavigationRoute.editor.name, extra: extra));
+    }
   }
 
   @override

@@ -4,27 +4,46 @@ import 'package:share_plus/share_plus.dart';
 import '../../../models/note/note.dart';
 import '../../extensions/build_context_extension.dart';
 import '../authentication.dart';
+import 'copy.dart';
 
-/// Shares the [note] as text (title and content).
+/// Shares [note] as plain text or Markdown (title and content).
 ///
-/// Asks for authentication if the [note] requires it, unless the user [alreadyAuthenticated] (in the editor).
+/// Asks for authentication if [note] requires it, unless the user [alreadyAuthenticated] (in the editor).
 Future<void> shareNote(BuildContext context, {required Note note, bool alreadyAuthenticated = false}) async {
   if (!alreadyAuthenticated && !await authenticateIfRequired(context, [note])) {
     return;
   }
 
-  await SharePlus.instance.share(ShareParams(text: note.shareText, subject: note.title));
+  if (!context.mounted) {
+    return;
+  }
+
+  final format = await resolveNoteOutputFormat(context, notes: [note], forShare: true);
+  if (format == null) {
+    return;
+  }
+
+  await SharePlus.instance.share(ShareParams(text: formatNoteForShare(note, format), subject: note.title));
 }
 
-/// Shares the [notes] as text (title and content), separated by dashes.
+/// Shares [notes] as plain text or Markdown (title and content), separated by dashes.
 ///
-/// Asks for authentication if any of the [notes] requires it.
+/// Asks for authentication if any of [notes] requires it.
 Future<void> shareNotes(BuildContext context, {required List<Note> notes}) async {
   if (!await authenticateIfRequired(context, notes)) {
     return;
   }
 
-  final text = notes.map((note) => note.shareText).join('\n\n----------\n\n').trim();
+  if (!context.mounted) {
+    return;
+  }
+
+  final format = await resolveNoteOutputFormat(context, notes: notes, forShare: true);
+  if (format == null) {
+    return;
+  }
+
+  final text = notes.map((note) => formatNoteForShare(note, format)).join('\n\n----------\n\n').trim();
 
   if (!context.mounted) {
     return;

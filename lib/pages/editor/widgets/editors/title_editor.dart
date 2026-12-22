@@ -37,16 +37,29 @@ class TitleEditor extends ConsumerStatefulWidget {
 class _TitleEditorState extends ConsumerState<TitleEditor> {
   /// Controller of the title of the note.
   late final TextEditingController titleController;
+  String? _syncedNoteId;
 
   @override
   void initState() {
     super.initState();
 
-    titleController = TextEditingController(text: currentNoteNotifier.value?.title);
+    final current = currentNoteNotifier.value;
+    _syncedNoteId = current?.id;
+    titleController = TextEditingController(text: current?.title);
+    currentNoteNotifier.addListener(_onCurrentNoteChanged);
+  }
+
+  void _onCurrentNoteChanged() {
+    final current = currentNoteNotifier.value;
+    if (current != null && current.id != _syncedNoteId) {
+      _syncedNoteId = current.id;
+      titleController.text = current.title;
+    }
   }
 
   @override
   void dispose() {
+    currentNoteNotifier.removeListener(_onCurrentNoteChanged);
     titleController.dispose();
 
     super.dispose();

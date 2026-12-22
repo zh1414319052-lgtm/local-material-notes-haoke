@@ -10,6 +10,15 @@ enum EditorAvailableMenuOption {
   /// Share the note.
   share(Icons.share),
 
+  /// Find text inside the note.
+  findInNote(Icons.find_in_page),
+
+  /// Duplicate the note.
+  duplicate(Icons.content_copy),
+
+  /// Convert the note into another type.
+  convertType(Icons.swap_horiz),
+
   /// Pin the note.
   pin(Icons.push_pin),
 
@@ -47,6 +56,12 @@ enum EditorAvailableMenuOption {
         return context.fl.copyButtonLabel;
       case share:
         return context.fl.shareButtonLabel;
+      case findInNote:
+        return context.l.action_find_in_note;
+      case duplicate:
+        return context.l.action_duplicate;
+      case convertType:
+        return context.l.action_convert_type;
       case pin:
         return context.l.action_pin;
       case unpin:

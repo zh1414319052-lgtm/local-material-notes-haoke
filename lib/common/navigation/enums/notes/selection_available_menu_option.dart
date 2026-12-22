@@ -10,6 +10,9 @@ enum SelectionAvailableMenuOption {
   /// Share the notes.
   share(Icons.share),
 
+  /// Duplicate the selected notes.
+  duplicate(Icons.content_copy),
+
   /// Toggle whether the notes are pinned.
   togglePin(Icons.push_pin),
 
@@ -40,6 +43,8 @@ enum SelectionAvailableMenuOption {
         return context.fl.copyButtonLabel;
       case share:
         return context.fl.shareButtonLabel;
+      case duplicate:
+        return context.l.action_duplicate;
       case togglePin:
         return context.l.action_toggle_pin;
       case toggleLock:

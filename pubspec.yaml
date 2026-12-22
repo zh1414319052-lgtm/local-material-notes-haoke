@@ -4,7 +4,7 @@ repository: https://github.com/maelchiotti/LocalMaterialNotes
 
 publish_to: none
 
-version: 2.3.0-haoke.1+40
+version: 2.3.0-haoke.2+41
 
 environment:
   sdk: ^3.13.0

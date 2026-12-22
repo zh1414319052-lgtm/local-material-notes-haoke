@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">质感本地笔记</string>
+    <string name="widget_quick_note_label">快捷新建笔记</string>
+    <string name="widget_recent_notes_label">便签笔记卡片</string>
+    <string name="widget_quick_plain">纯文本</string>
+    <string name="widget_quick_markdown">Markdown</string>
+    <string name="widget_quick_rich">富文本</string>
+    <string name="widget_quick_checklist">清单</string>
+    <string name="widget_notes_empty">暂无笔记，点击 + 立即新建</string>
+    <string name="widget_note_locked">已锁定笔记</string>
+    <string name="widget_note_untitled">无标题笔记</string>
+    <string name="widget_add_note">新建笔记</string>
 </resources>

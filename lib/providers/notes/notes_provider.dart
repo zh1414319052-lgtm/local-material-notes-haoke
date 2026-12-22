@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -7,6 +9,7 @@ import '../../models/label/label.dart';
 import '../../models/note/note.dart';
 import '../../models/note/note_status.dart';
 import '../../services/notes/notes_service.dart';
+import '../../services/widget/home_widget_service.dart';
 
 part 'notes_provider.g.dart';
 
@@ -40,6 +43,7 @@ class Notes extends _$Notes {
     final sortedNotes = notes.sorted(Note.comparatorFromPreferences());
 
     state = AsyncData(sortedNotes);
+    _syncHomeWidget(sortedNotes);
 
     return sortedNotes;
   }
@@ -49,6 +53,7 @@ class Notes extends _$Notes {
     final sortedNotes = (state.value ?? []).sorted(Note.comparatorFromPreferences());
 
     state = AsyncData(sortedNotes);
+    _syncHomeWidget(sortedNotes);
   }
 
   /// Saves the [editedNote] to the database.
@@ -72,7 +77,9 @@ class Notes extends _$Notes {
       notes.addOrUpdate(editedNote);
     }
 
-    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
+    final sortedNotes = notes.sorted(Note.comparatorFromPreferences());
+    state = AsyncData(sortedNotes);
+    _syncHomeWidget(sortedNotes);
     _updateUnlabeledProvider();
 
     return true;
@@ -154,7 +161,9 @@ class Notes extends _$Notes {
       ..removeWhere((note) => notesToToggle.contains(note))
       ..addAll(notesToToggle);
 
-    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
+    final sortedNotes = notes.sorted(Note.comparatorFromPreferences());
+    state = AsyncData(sortedNotes);
+    _syncHomeWidget(sortedNotes);
     _updateUnlabeledProvider();
 
     return true;
@@ -183,7 +192,9 @@ class Notes extends _$Notes {
       ..removeWhere((note) => notesToToggle.contains(note))
       ..addAll(notesToToggle);
 
-    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
+    final sortedNotes = notes.sorted(Note.comparatorFromPreferences());
+    state = AsyncData(sortedNotes);
+    _syncHomeWidget(sortedNotes);
     _updateUnlabeledProvider();
 
     return true;
@@ -299,7 +310,9 @@ class Notes extends _$Notes {
     var notes = state.value ?? [];
     notes = notes..removeWhere((note) => emptyNotes.contains(note));
 
-    state = AsyncData([...notes]);
+    final remaining = [...notes];
+    state = AsyncData(remaining);
+    _syncHomeWidget(remaining);
     _updateUnlabeledProvider();
     _updateLabeledProviders(emptyNotes.expand((note) => note.labels));
   }
@@ -344,6 +357,13 @@ class Notes extends _$Notes {
       }
 
       ref.read(notesProvider(status: status, label: label).notifier).get();
+    }
+  }
+
+  /// Syncs the home-screen widget snapshot when this is the main unlabeled available notes provider.
+  void _syncHomeWidget(List<Note> notes) {
+    if (status == NoteStatus.available && label == null) {
+      unawaited(HomeWidgetService().syncAvailableNotes(notes));
     }
   }
 

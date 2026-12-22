@@ -20,16 +20,16 @@
     "isGpl": true
   },
   "currentBuild": {
-    "versionName": "2.3.0-haoke.1-qa",
-    "formalBaseVersionName": "2.3.0-haoke.1",
-    "versionCode": 40,
-    "fatApkVersionCode": 400,
+    "versionName": "2.3.0-haoke.2-qa",
+    "formalBaseVersionName": "2.3.0-haoke.2",
+    "versionCode": 41,
+    "fatApkVersionCode": 410,
     "applicationId": "com.maelchiotti.localmaterialnotes.qa",
     "formalBaseApplicationId": "com.maelchiotti.localmaterialnotes",
     "signingMode": "android-debug-qa",
     "clientUpdaterBuiltIn": false,
     "networkPermissionNote": "Upstream app intentionally declares zero INTERNET permission (local-only privacy invariant); confirm policy before formal updater integration."
   },
-  "userInstructionSource": "User sent '优化该软件' with the haoke.org page screenshot of 质感本地笔记 (Material Notes, id=dcb8f16d3df318f5).",
-  "updatedAt": "2026-12-22T12:35:00+08:00"
+  "userInstructionSource": "User requested adding all 10 proposed features ('全给我加入') into the QA build of 质感本地笔记 (Material Notes, id=dcb8f16d3df318f5).",
+  "updatedAt": "2026-12-22T13:30:00+08:00"
 }

@@ -1538,5 +1538,319 @@
   "app_about_community_edition": "Community-enhanced build based on the open-source Material Notes project (Maël Chiotti, AGPL-3.0).",
   "@app_about_community_edition": {
     "description": "Attribution text shown in the About dialog explaining the Haoke community-enhanced build."
+  },
+  "checklist_add_item": "Add item",
+  "@checklist_add_item": {
+    "description": "Button label to add a new item to a checklist note."
+  },
+  "checklist_hint_item": "List item",
+  "@checklist_hint_item": {
+    "description": "Hint text for a checklist item input field."
+  },
+  "checklist_progress": "{checked}/{total} completed",
+  "@checklist_progress": {
+    "description": "Progress counter showing how many checklist items are checked.",
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checklist_move_checked_bottom": "Move checked to bottom",
+  "@checklist_move_checked_bottom": {
+    "description": "Action button to move all completed checklist items to the bottom of the list."
+  },
+  "checklist_clear_checked": "Clear checked",
+  "@checklist_clear_checked": {
+    "description": "Action button to remove all completed checklist items."
+  },
+  "tooltip_checklist_drag": "Reorder item",
+  "@tooltip_checklist_drag": {
+    "description": "Tooltip for the drag handle on a checklist item."
+  },
+  "tooltip_checklist_remove": "Remove item",
+  "@tooltip_checklist_remove": {
+    "description": "Tooltip for the button to remove a checklist item."
+  },
+  "action_find_in_note": "Find in note",
+  "@action_find_in_note": {
+    "description": "Menu action to open the in-note find and replace bar."
+  },
+  "editor_find_hint": "Find in note…",
+  "@editor_find_hint": {
+    "description": "Hint text for the in-note find input field."
+  },
+  "editor_replace_hint": "Replace with…",
+  "@editor_replace_hint": {
+    "description": "Hint text for the in-note replace input field."
+  },
+  "editor_find_previous": "Previous match",
+  "@editor_find_previous": {
+    "description": "Tooltip for jumping to the previous match in the note."
+  },
+  "editor_find_next": "Next match",
+  "@editor_find_next": {
+    "description": "Tooltip for jumping to the next match in the note."
+  },
+  "editor_find_replace_toggle": "Toggle replace",
+  "@editor_find_replace_toggle": {
+    "description": "Tooltip to expand or collapse the replace controls in the find bar."
+  },
+  "editor_replace_one": "Replace",
+  "@editor_replace_one": {
+    "description": "Button to replace the current highlighted match."
+  },
+  "editor_replace_all": "Replace all",
+  "@editor_replace_all": {
+    "description": "Button to replace every match in the note."
+  },
+  "editor_replace_done": "Replaced {count} {count, plural, one{match} other{matches}}",
+  "@editor_replace_done": {
+    "description": "Snack bar shown after replacing matches in a note.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_show_note_date": "Show date",
+  "@settings_show_note_date": {
+    "description": "Setting title to show dates on note tiles."
+  },
+  "settings_show_note_date_description": "Show the creation or last edited date on note tiles",
+  "@settings_show_note_date_description": {
+    "description": "Setting description to show dates on note tiles."
+  },
+  "date_today_at": "Today {time}",
+  "@date_today_at": {
+    "description": "Formatted timestamp for a date that occurred today.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "date_yesterday_at": "Yesterday {time}",
+  "@date_yesterday_at": {
+    "description": "Formatted timestamp for a date that occurred yesterday.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "action_duplicate": "Duplicate",
+  "@action_duplicate": {
+    "description": "Action to create a duplicate copy of a note."
+  },
+  "note_copy_suffix": "Copy",
+  "@note_copy_suffix": {
+    "description": "Suffix appended to the title of a duplicated note."
+  },
+  "snack_bar_duplicated": "Duplicated {count} {count, plural, one{note} other{notes}}",
+  "@snack_bar_duplicated": {
+    "description": "Snack bar shown after duplicating one or more notes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "md_toolbar_heading": "Heading",
+  "@md_toolbar_heading": {
+    "description": "Tooltip for the Markdown heading button."
+  },
+  "md_toolbar_bold": "Bold",
+  "@md_toolbar_bold": {
+    "description": "Tooltip for the Markdown bold button."
+  },
+  "md_toolbar_italic": "Italic",
+  "@md_toolbar_italic": {
+    "description": "Tooltip for the Markdown italic button."
+  },
+  "md_toolbar_strike": "Strikethrough",
+  "@md_toolbar_strike": {
+    "description": "Tooltip for the Markdown strikethrough button."
+  },
+  "md_toolbar_code": "Inline code",
+  "@md_toolbar_code": {
+    "description": "Tooltip for the Markdown inline code button."
+  },
+  "md_toolbar_code_block": "Code block",
+  "@md_toolbar_code_block": {
+    "description": "Tooltip for the Markdown code block button."
+  },
+  "md_toolbar_checklist": "Checklist",
+  "@md_toolbar_checklist": {
+    "description": "Tooltip for the Markdown checklist item button."
+  },
+  "md_toolbar_bullet_list": "Bullet list",
+  "@md_toolbar_bullet_list": {
+    "description": "Tooltip for the Markdown bullet list button."
+  },
+  "md_toolbar_numbered_list": "Numbered list",
+  "@md_toolbar_numbered_list": {
+    "description": "Tooltip for the Markdown numbered list button."
+  },
+  "md_toolbar_quote": "Quote",
+  "@md_toolbar_quote": {
+    "description": "Tooltip for the Markdown quote button."
+  },
+  "md_toolbar_link": "Link",
+  "@md_toolbar_link": {
+    "description": "Tooltip for the Markdown link button."
+  },
+  "md_toolbar_divider": "Horizontal rule",
+  "@md_toolbar_divider": {
+    "description": "Tooltip for the Markdown horizontal rule button."
+  },
+  "settings_show_home_filter_bar": "Quick filter bar",
+  "@settings_show_home_filter_bar": {
+    "description": "Setting title to show the quick filter bar on the notes home screen."
+  },
+  "settings_show_home_filter_bar_description": "Show quick filter chips for note types, pinned notes and tags on the home screen",
+  "@settings_show_home_filter_bar_description": {
+    "description": "Setting description to show the quick filter bar on the notes home screen."
+  },
+  "filter_all": "All",
+  "@filter_all": {
+    "description": "Filter chip label to show all notes."
+  },
+  "filter_pinned": "Pinned",
+  "@filter_pinned": {
+    "description": "Filter chip label to show only pinned notes."
+  },
+  "placeholder_filtered_empty": "No notes match the current filter.",
+  "@placeholder_filtered_empty": {
+    "description": "Empty state shown when the active home filter matches no notes."
+  },
+  "action_convert_type": "Convert note type",
+  "@action_convert_type": {
+    "description": "Menu action to convert a note into another note type."
+  },
+  "dialog_convert_type_title": "Convert note type",
+  "@dialog_convert_type_title": {
+    "description": "Title of the dialog to pick the target note type."
+  },
+  "snack_bar_converted_type": "Converted to {type}",
+  "@snack_bar_converted_type": {
+    "description": "Snack bar shown after converting a note to another type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_auto_export_run_now": "Back up now",
+  "@settings_auto_export_run_now": {
+    "description": "Backup settings action to trigger an automatic export immediately."
+  },
+  "settings_auto_export_run_now_description": "Run an automatic backup immediately using the current directory and encryption settings",
+  "@settings_auto_export_run_now_description": {
+    "description": "Description of the immediate automatic backup action."
+  },
+  "settings_auto_export_max_backups": "Keep recent backups",
+  "@settings_auto_export_max_backups": {
+    "description": "Setting title for the maximum number of automatic backup files to retain."
+  },
+  "settings_auto_export_max_backups_description": "Automatically remove older automatic backups beyond this limit",
+  "@settings_auto_export_max_backups_description": {
+    "description": "Setting description for automatic backup retention."
+  },
+  "settings_auto_export_max_backups_value": "{count, select, 0{Unlimited} other{{count} backups}}",
+  "@settings_auto_export_max_backups_value": {
+    "description": "Formatted value for the automatic backup retention limit.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_export_plain_text": "Export as plain text",
+  "@settings_export_plain_text": {
+    "description": "Setting title to export all notes as plain text .txt files in a ZIP."
+  },
+  "settings_export_plain_text_description": "Export all notes as .txt files in a ZIP archive",
+  "@settings_export_plain_text_description": {
+    "description": "Setting description to export all notes as plain text .txt files in a ZIP."
+  },
+  "settings_export_by_label": "Export by tag",
+  "@settings_export_by_label": {
+    "description": "Setting title to export notes belonging to a selected tag."
+  },
+  "settings_export_by_label_description": "Export notes with a specific tag as JSON, Markdown or plain text",
+  "@settings_export_by_label_description": {
+    "description": "Setting description to export notes belonging to a selected tag."
+  },
+  "dialog_export_by_label_title": "Choose a tag to export",
+  "@dialog_export_by_label_title": {
+    "description": "Dialog title for picking which tag to export."
+  },
+  "dialog_export_format_title": "Choose export format",
+  "@dialog_export_format_title": {
+    "description": "Dialog title for choosing the export format when exporting by tag."
+  },
+  "export_format_json": "JSON backup",
+  "@export_format_json": {
+    "description": "JSON backup export format option."
+  },
+  "export_format_markdown": "Markdown (ZIP)",
+  "@export_format_markdown": {
+    "description": "Markdown ZIP export format option."
+  },
+  "export_format_plain_text": "Plain text (ZIP)",
+  "@export_format_plain_text": {
+    "description": "Plain text ZIP export format option."
+  },
+  "settings_share_format": "Copy & share format",
+  "@settings_share_format": {
+    "description": "Setting title for the default copy and share format."
+  },
+  "settings_share_format_description": "Format used when copying or sharing formatted notes",
+  "@settings_share_format_description": {
+    "description": "Setting description for the default copy and share format."
+  },
+  "share_format_ask": "Ask every time",
+  "@share_format_ask": {
+    "description": "Option to ask between plain text and Markdown on copy or share."
+  },
+  "share_format_plain_text": "Plain text",
+  "@share_format_plain_text": {
+    "description": "Option to always copy or share as plain text."
+  },
+  "share_format_markdown": "Markdown",
+  "@share_format_markdown": {
+    "description": "Option to always copy or share as Markdown."
+  },
+  "dialog_copy_format_title": "Copy as…",
+  "@dialog_copy_format_title": {
+    "description": "Title of the sheet asking which format to copy a note in."
+  },
+  "dialog_share_format_title": "Share as…",
+  "@dialog_share_format_title": {
+    "description": "Title of the sheet asking which format to share a note in."
+  },
+  "settings_show_editor_word_count": "Live word count",
+  "@settings_show_editor_word_count": {
+    "description": "Setting title to show live word count and reading time in the editor."
+  },
+  "settings_show_editor_word_count_description": "Show word count and estimated reading time in the editor",
+  "@settings_show_editor_word_count_description": {
+    "description": "Setting description to show live word count and reading time in the editor."
+  },
+  "editor_stats_words_read": "{words} {words, plural, one{word} other{words}} · ~{minutes} min read",
+  "@editor_stats_words_read": {
+    "description": "Compact live word count and reading time indicator in the editor.",
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

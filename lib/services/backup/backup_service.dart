@@ -259,14 +259,15 @@ class ManualBackupService {
     }
   }
 
-  /// Exports all the notes in a JSON file with the [fileName] in the [directory].
+  /// Exports notes in a JSON file with [fileName] in [directory].
   ///
-  /// If [encrypt] is enabled, the title and the content of the notes is encrypted with the [password].
+  /// When [label] is provided, only notes belonging to [label] and that label definition are included.
   Future<bool> _exportAsJson({
     required bool encrypt,
     required String? password,
     required String directory,
     required String fileName,
+    Label? label,
   }) async {
     // Never write the notes in plain text when the encryption was requested
     if (encrypt && (password == null || password.isEmpty)) {
@@ -279,6 +280,10 @@ class ManualBackupService {
     final buildNumber = SystemUtils().buildNumber;
 
     var notes = await _notesService.getAll();
+    if (label != null) {
+      notes = notes.where((note) => note.labels.any((noteLabel) => noteLabel.name == label.name)).toList();
+    }
+
     Map<String, Object>? encryptionParameters;
     if (encrypt) {
       final exportEncryption = await EncryptionUtils().forExport(password!);
@@ -286,9 +291,9 @@ class ManualBackupService {
       notes = notes.map((note) => note.encrypted(exportEncryption.encrypter)).toList();
     }
 
-    final labels = await _labelsService.getAll();
+    final labels = label != null ? [label] : await _labelsService.getAll();
 
-    final preferences = PreferencesWrapper().toJson();
+    final preferences = label != null ? <String, dynamic>{} : PreferencesWrapper().toJson();
 
     final exportData = {
       'version': version,
@@ -321,12 +326,10 @@ class ManualBackupService {
     );
   }
 
-  /// Manually exports all the notes in a JSON file.
+  /// Manually exports notes in a JSON file, optionally filtered by [label].
   ///
   /// First asks the user to pick a directory where to save the export file.
-  ///
-  /// If [encrypt] is enabled, the title and the content of the notes is encrypted with the [password].
-  Future<bool> manuallyExportAsJson({required bool encrypt, String? password}) async {
+  Future<bool> manuallyExportAsJson({required bool encrypt, String? password, Label? label}) async {
     final exportDirectory = await selectDirectory();
 
     if (exportDirectory == null) {
@@ -338,20 +341,25 @@ class ManualBackupService {
       password: password,
       directory: exportDirectory,
       fileName: _exportFileName(MimeType.json.extension),
+      label: label,
     );
   }
 
-  /// Exports all the notes separately in Markdown files, stored in a ZIP archive.
+  /// Exports notes separately in Markdown files stored in a ZIP archive, optionally filtered by [label].
   ///
   /// First asks the user to pick a directory where to save the export file.
-  Future<bool> exportAsMarkdown() async {
+  Future<bool> exportAsMarkdown({Label? label}) async {
     final exportDirectory = await selectDirectory();
 
     if (exportDirectory == null) {
       return false;
     }
 
-    final notes = await _notesService.getAll();
+    var notes = await _notesService.getAll();
+    if (label != null) {
+      notes = notes.where((note) => note.labels.any((noteLabel) => noteLabel.name == label.name)).toList();
+    }
+
     final archive = Archive();
 
     for (final note in notes) {
@@ -364,6 +372,51 @@ class ManualBackupService {
       final folder = note.status.title;
 
       final filename = '$folder/$filenameWithoutExtensionSanitized.${MimeType.markdown.extension}';
+
+      archive.addFile(ArchiveFile(filename, bytes.length, bytes));
+    }
+
+    final encodedArchive = ZipEncoder().encode(archive);
+
+    return await writeFile(
+      directory: exportDirectory,
+      fileName: _exportFileName(MimeType.zip.extension),
+      mimeType: MimeType.zip.value,
+      data: Uint8List.fromList(encodedArchive),
+    );
+  }
+
+  /// Exports notes separately as plain text (`.txt`) files stored in a ZIP archive, optionally filtered by [label].
+  ///
+  /// First asks the user to pick a directory where to save the export file.
+  Future<bool> exportAsPlainText({Label? label}) async {
+    final exportDirectory = await selectDirectory();
+
+    if (exportDirectory == null) {
+      return false;
+    }
+
+    var notes = await _notesService.getAll();
+    if (label != null) {
+      notes = notes.where((note) => note.labels.any((noteLabel) => noteLabel.name == label.name)).toList();
+    }
+
+    final archive = Archive();
+
+    for (final note in notes) {
+      final titleHeader = note.isTitleEmpty ? '' : '${note.title}\n\n';
+      final labelsLine = note.labelsNamesVisibleSorted.isEmpty
+          ? ''
+          : '[${note.labelsNamesVisibleSorted.join(', ')}]\n\n';
+      final plainText = '$titleHeader$labelsLine${note.contentAsText}';
+      final bytes = utf8.encode(plainText);
+
+      final filenameWithoutExtension = '${note.title} (${note.createdTime.filename})'.trim();
+      final filenameWithoutExtensionSanitized = sanitizeFilename(filenameWithoutExtension);
+
+      final folder = note.status.title;
+
+      final filename = '$folder/$filenameWithoutExtensionSanitized.${MimeType.plainText.extension}';
 
       archive.addFile(ArchiveFile(filename, bytes.length, bytes));
     }

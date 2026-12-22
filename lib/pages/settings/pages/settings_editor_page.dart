@@ -38,11 +38,19 @@ class _SettingsEditorPageState extends State<SettingsEditorPage> {
     setState(() {});
   }
 
+  /// Toggles the setting to show live word count and reading time in the editor.
+  Future<void> _toggleShowEditorWordCount(bool toggled) async {
+    await PreferenceKey.showEditorWordCount.set(toggled);
+
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final showEditorModeButton = PreferenceKey.editorModeButton.preferenceOrDefault;
     final openEditorInReadMode = PreferenceKey.openEditorReadingMode.preferenceOrDefault;
     final focusTitleOnNewNote = PreferenceKey.focusTitleOnNewNote.preferenceOrDefault;
+    final showEditorWordCount = PreferenceKey.showEditorWordCount.preferenceOrDefault;
 
     return Scaffold(
       appBar: TopNavigation(appbar: BasicAppBar(title: context.l.navigation_settings_editor)),
@@ -75,6 +83,13 @@ class _SettingsEditorPageState extends State<SettingsEditorPage> {
                     description: Text(context.l.settings_focus_title_on_new_note_description),
                     toggled: focusTitleOnNewNote,
                     onChanged: _toggleFocusTitleOnNewNote,
+                  ),
+                  SettingSwitchTile(
+                    icon: SettingTileIcon(Icons.format_list_numbered),
+                    title: Text(context.l.settings_show_editor_word_count),
+                    description: Text(context.l.settings_show_editor_word_count_description),
+                    toggled: showEditorWordCount,
+                    onChanged: _toggleShowEditorWordCount,
                   ),
                 ],
               ),

@@ -15,6 +15,7 @@ import '../../../common/navigation/app_bars/basic_app_bar.dart';
 import '../../../common/navigation/top_navigation.dart';
 import '../../../common/preferences/preference_key.dart';
 import '../../../common/ui/snack_bar_utils.dart';
+import '../../../models/label/label.dart';
 import '../../../providers/labels/labels/labels_provider.dart';
 import '../../../providers/labels/labels_list/labels_list_provider.dart';
 import '../../../providers/labels/labels_navigation/labels_navigation_provider.dart';
@@ -100,9 +101,9 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
   /// Asks the user to configure the immediate export as Markdown.
   ///
   /// Asks where to store the export file.
-  Future<void> exportAsMarkdown() async {
+  Future<void> exportAsMarkdown({Label? label}) async {
     try {
-      final exported = await ManualBackupService().exportAsMarkdown();
+      final exported = await ManualBackupService().exportAsMarkdown(label: label);
 
       if (mounted) {
         SnackBarUtils().showExportResult(context, exported: exported);
@@ -114,6 +115,145 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
         SnackBarUtils().show(context, text: exception.toString());
       }
     }
+  }
+
+  /// Exports all notes (or notes for [label]) as plain text `.txt` files inside a ZIP archive.
+  Future<void> exportAsPlainText({Label? label}) async {
+    try {
+      final exported = await ManualBackupService().exportAsPlainText(label: label);
+
+      if (mounted) {
+        SnackBarUtils().showExportResult(context, exported: exported);
+      }
+    } catch (exception, stackTrace) {
+      logger.e(exception.toString(), exception, stackTrace);
+
+      if (mounted) {
+        SnackBarUtils().show(context, text: exception.toString());
+      }
+    }
+  }
+
+  /// Lets the user choose a label and export format to export only that label's notes.
+  Future<void> exportByLabel() async {
+    final labels = await ref.read(labelsListProvider.notifier).get();
+    if (!mounted) {
+      return;
+    }
+
+    if (labels.isEmpty) {
+      SnackBarUtils().show(context, text: context.l.snack_bar_no_labels);
+
+      return;
+    }
+
+    final selectedLabel = await showAdaptiveDialog<Label>(
+      context: context,
+      useRootNavigator: false,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(dialogContext.l.dialog_export_by_label_title),
+        children: [
+          for (final label in labels)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, label),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.label, color: label.color),
+                title: Text(label.name),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    if (selectedLabel == null || !mounted) {
+      return;
+    }
+
+    final format = await showAdaptiveDialog<String>(
+      context: context,
+      useRootNavigator: false,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(dialogContext.l.dialog_export_format_title),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'json'),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(SimpleIcons.json),
+              title: Text(dialogContext.l.export_format_json),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'markdown'),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(SimpleIcons.markdown),
+              title: Text(dialogContext.l.export_format_markdown),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'txt'),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.description_outlined),
+              title: Text(dialogContext.l.export_format_plain_text),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (format == null || !mounted) {
+      return;
+    }
+
+    if (format == 'json') {
+      final shouldEncrypt = await showAdaptiveDialog<(bool, String?)?>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => const ManualExportDialog(),
+      );
+      if (shouldEncrypt == null) {
+        return;
+      }
+
+      try {
+        final exported = await ManualBackupService().manuallyExportAsJson(
+          encrypt: shouldEncrypt.$1,
+          password: shouldEncrypt.$2,
+          label: selectedLabel,
+        );
+        if (mounted) {
+          SnackBarUtils().showExportResult(context, exported: exported);
+        }
+      } catch (exception, stackTrace) {
+        logger.e(exception.toString(), exception, stackTrace);
+        if (mounted) {
+          SnackBarUtils().show(context, text: exception.toString());
+        }
+      }
+    } else if (format == 'markdown') {
+      await exportAsMarkdown(label: selectedLabel);
+    } else {
+      await exportAsPlainText(label: selectedLabel);
+    }
+  }
+
+  /// Triggers an immediate automatic export and reports the outcome.
+  Future<void> runAutoExportNow() async {
+    final exported = await AutoExportUtils().performAutoExportNow();
+    if (mounted) {
+      SnackBarUtils().showExportResult(context, exported: exported);
+      setState(() {});
+    }
+  }
+
+  /// Sets the maximum number of retained automatic backups (`0` means unlimited).
+  Future<void> submittedAutoExportMaxBackups(double count) async {
+    await PreferenceKey.autoExportMaxBackups.set(count.toInt());
+
+    setState(() {});
   }
 
   /// Toggles the setting to enable the automatic export.
@@ -226,6 +366,7 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
   Widget build(BuildContext context) {
     final enableAutoExport = PreferenceKey.enableAutoExport.preferenceOrDefault;
     final autoExportFrequency = PreferenceKey.autoExportFrequency.preferenceOrDefault;
+    final autoExportMaxBackups = PreferenceKey.autoExportMaxBackups.preferenceOrDefault;
     final autoExportEncryption = PreferenceKey.autoExportEncryption.preferenceOrDefault;
     final autoExportDirectory = autoExportDirectoryLabel(context);
 
@@ -262,6 +403,18 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
                     description: Text(context.l.settings_export_markdown_description),
                     onTap: exportAsMarkdown,
                   ),
+                  SettingActionTile(
+                    icon: SettingTileIcon(Icons.description_outlined),
+                    title: Text(context.l.settings_export_plain_text),
+                    description: Text(context.l.settings_export_plain_text_description),
+                    onTap: exportAsPlainText,
+                  ),
+                  SettingActionTile(
+                    icon: SettingTileIcon(Icons.label_outline),
+                    title: Text(context.l.settings_export_by_label),
+                    description: Text(context.l.settings_export_by_label_description),
+                    onTap: exportByLabel,
+                  ),
                 ],
               ),
               SettingSection(
@@ -273,6 +426,13 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
                     description: Text(context.l.settings_auto_export_description),
                     toggled: enableAutoExport,
                     onChanged: toggleEnableAutoExport,
+                  ),
+                  SettingActionTile(
+                    enabled: enableAutoExport,
+                    icon: SettingTileIcon(Icons.backup),
+                    title: Text(context.l.settings_auto_export_run_now),
+                    description: Text(context.l.settings_auto_export_run_now_description),
+                    onTap: runAutoExportNow,
                   ),
                   SettingSwitchTile(
                     enabled: enableAutoExport,
@@ -296,6 +456,21 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
                     values: automaticExportFrequenciesValues,
                     initialValue: autoExportFrequency.toDouble(),
                     onSubmitted: submittedAutoExportFrequency,
+                  ),
+                  SettingCustomSliderTile(
+                    enabled: enableAutoExport,
+                    icon: SettingTileIcon(Icons.history),
+                    title: Text(context.l.settings_auto_export_max_backups),
+                    value: SettingTileValue(
+                      context.l.settings_auto_export_max_backups_value(autoExportMaxBackups.toString()),
+                      enabled: enableAutoExport,
+                    ),
+                    description: Text(context.l.settings_auto_export_max_backups_description),
+                    dialogTitle: context.l.settings_auto_export_max_backups,
+                    label: (count) => context.l.settings_auto_export_max_backups_value(count.toInt().toString()),
+                    values: autoExportMaxBackupsValues,
+                    initialValue: autoExportMaxBackups.toDouble(),
+                    onSubmitted: submittedAutoExportMaxBackups,
                   ),
                   SettingActionTile(
                     enabled: enableAutoExport,

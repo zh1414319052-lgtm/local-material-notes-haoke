@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -153,6 +154,15 @@ class AutoExportUtils {
       return;
     }
 
+    await performAutoExportNow();
+  }
+
+  /// Performs an automatic export immediately using the configured directory, encryption, and retention limit.
+  ///
+  /// Returns `true` when the backup file was written successfully.
+  Future<bool> performAutoExportNow() async {
+    await directoryInitialized;
+
     final encrypt = PreferenceKey.autoExportEncryption.preferenceOrDefault;
 
     var exported = false;
@@ -165,9 +175,55 @@ class AutoExportUtils {
 
     autoExportFailed = !exported;
 
-    // Only save the date of a successful export, so that a failed one is tried again at the next startup
+    // Only save the date and prune older backups after a successful export
     if (exported) {
       await PreferenceKey.lastAutoExportDate.set(DateTime.now().toIso8601String());
+      await _pruneOldAutoExports();
+    }
+
+    return exported;
+  }
+
+  /// Deletes older `materialnotes_export_*.json` files in [autoExportDirectory] beyond the configured retention limit.
+  Future<void> _pruneOldAutoExports() async {
+    final maxBackups = PreferenceKey.autoExportMaxBackups.preferenceOrDefault;
+    if (maxBackups <= 0) {
+      return;
+    }
+
+    try {
+      final defaultDir = await autoExportDirectoryDefault;
+      if (autoExportDirectory == defaultDir) {
+        final dir = Directory(autoExportDirectory);
+        if (!dir.existsSync()) {
+          return;
+        }
+        final backups = dir.listSync().whereType<File>().where((file) {
+          final name = basename(file.path);
+
+          return name.startsWith('materialnotes_export_') && name.endsWith('.json');
+        }).toList()..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+
+        for (final stale in backups.skip(maxBackups)) {
+          await stale.delete();
+        }
+      } else {
+        final entries = await _safUtil.list(autoExportDirectory);
+        final backups =
+            entries
+                .where(
+                  (entry) =>
+                      !entry.isDir && entry.name.startsWith('materialnotes_export_') && entry.name.endsWith('.json'),
+                )
+                .toList()
+              ..sort((a, b) => b.lastModified.compareTo(a.lastModified));
+
+        for (final stale in backups.skip(maxBackups)) {
+          await _safUtil.delete(stale.uri, false);
+        }
+      }
+    } catch (exception, stackTrace) {
+      logger.w('Failed to prune old automatic backup files: $exception', exception, stackTrace);
     }
   }
 }

@@ -1538,5 +1538,319 @@
   "app_about_community_edition": "基于开源项目 Material Notes（原作者：Maël Chiotti，AGPL-3.0）的浩科社区体验优化版本。",
   "@app_about_community_edition": {
     "description": "Attribution text shown in the About dialog explaining the Haoke community-enhanced build."
+  },
+  "checklist_add_item": "添加条目",
+  "@checklist_add_item": {
+    "description": "Button label to add a new item to a checklist note."
+  },
+  "checklist_hint_item": "清单项",
+  "@checklist_hint_item": {
+    "description": "Hint text for a checklist item input field."
+  },
+  "checklist_progress": "已完成 {checked}/{total}",
+  "@checklist_progress": {
+    "description": "Progress counter showing how many checklist items are checked.",
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checklist_move_checked_bottom": "已完成沉底",
+  "@checklist_move_checked_bottom": {
+    "description": "Action button to move all completed checklist items to the bottom of the list."
+  },
+  "checklist_clear_checked": "清除已完成",
+  "@checklist_clear_checked": {
+    "description": "Action button to remove all completed checklist items."
+  },
+  "tooltip_checklist_drag": "拖动排序",
+  "@tooltip_checklist_drag": {
+    "description": "Tooltip for the drag handle on a checklist item."
+  },
+  "tooltip_checklist_remove": "删除条目",
+  "@tooltip_checklist_remove": {
+    "description": "Tooltip for the button to remove a checklist item."
+  },
+  "action_find_in_note": "页内查找",
+  "@action_find_in_note": {
+    "description": "Menu action to open the in-note find and replace bar."
+  },
+  "editor_find_hint": "在笔记内查找…",
+  "@editor_find_hint": {
+    "description": "Hint text for the in-note find input field."
+  },
+  "editor_replace_hint": "替换为…",
+  "@editor_replace_hint": {
+    "description": "Hint text for the in-note replace input field."
+  },
+  "editor_find_previous": "上一个",
+  "@editor_find_previous": {
+    "description": "Tooltip for jumping to the previous match in the note."
+  },
+  "editor_find_next": "下一个",
+  "@editor_find_next": {
+    "description": "Tooltip for jumping to the next match in the note."
+  },
+  "editor_find_replace_toggle": "展开或收起替换",
+  "@editor_find_replace_toggle": {
+    "description": "Tooltip to expand or collapse the replace controls in the find bar."
+  },
+  "editor_replace_one": "替换",
+  "@editor_replace_one": {
+    "description": "Button to replace the current highlighted match."
+  },
+  "editor_replace_all": "全部替换",
+  "@editor_replace_all": {
+    "description": "Button to replace every match in the note."
+  },
+  "editor_replace_done": "已替换 {count} 处",
+  "@editor_replace_done": {
+    "description": "Snack bar shown after replacing matches in a note.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_show_note_date": "显示日期",
+  "@settings_show_note_date": {
+    "description": "Setting title to show dates on note tiles."
+  },
+  "settings_show_note_date_description": "在笔记卡片上显示创建时间或最近修改时间",
+  "@settings_show_note_date_description": {
+    "description": "Setting description to show dates on note tiles."
+  },
+  "date_today_at": "今天 {time}",
+  "@date_today_at": {
+    "description": "Formatted timestamp for a date that occurred today.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "date_yesterday_at": "昨天 {time}",
+  "@date_yesterday_at": {
+    "description": "Formatted timestamp for a date that occurred yesterday.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "action_duplicate": "创建副本",
+  "@action_duplicate": {
+    "description": "Action to create a duplicate copy of a note."
+  },
+  "note_copy_suffix": "副本",
+  "@note_copy_suffix": {
+    "description": "Suffix appended to the title of a duplicated note."
+  },
+  "snack_bar_duplicated": "已创建 {count} 篇笔记副本",
+  "@snack_bar_duplicated": {
+    "description": "Snack bar shown after duplicating one or more notes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "md_toolbar_heading": "标题",
+  "@md_toolbar_heading": {
+    "description": "Tooltip for the Markdown heading button."
+  },
+  "md_toolbar_bold": "加粗",
+  "@md_toolbar_bold": {
+    "description": "Tooltip for the Markdown bold button."
+  },
+  "md_toolbar_italic": "斜体",
+  "@md_toolbar_italic": {
+    "description": "Tooltip for the Markdown italic button."
+  },
+  "md_toolbar_strike": "删除线",
+  "@md_toolbar_strike": {
+    "description": "Tooltip for the Markdown strikethrough button."
+  },
+  "md_toolbar_code": "行内代码",
+  "@md_toolbar_code": {
+    "description": "Tooltip for the Markdown inline code button."
+  },
+  "md_toolbar_code_block": "代码块",
+  "@md_toolbar_code_block": {
+    "description": "Tooltip for the Markdown code block button."
+  },
+  "md_toolbar_checklist": "待办项",
+  "@md_toolbar_checklist": {
+    "description": "Tooltip for the Markdown checklist item button."
+  },
+  "md_toolbar_bullet_list": "无序列表",
+  "@md_toolbar_bullet_list": {
+    "description": "Tooltip for the Markdown bullet list button."
+  },
+  "md_toolbar_numbered_list": "有序列表",
+  "@md_toolbar_numbered_list": {
+    "description": "Tooltip for the Markdown numbered list button."
+  },
+  "md_toolbar_quote": "引用",
+  "@md_toolbar_quote": {
+    "description": "Tooltip for the Markdown quote button."
+  },
+  "md_toolbar_link": "链接",
+  "@md_toolbar_link": {
+    "description": "Tooltip for the Markdown link button."
+  },
+  "md_toolbar_divider": "分割线",
+  "@md_toolbar_divider": {
+    "description": "Tooltip for the Markdown horizontal rule button."
+  },
+  "settings_show_home_filter_bar": "首页快捷筛选条",
+  "@settings_show_home_filter_bar": {
+    "description": "Setting title to show the quick filter bar on the notes home screen."
+  },
+  "settings_show_home_filter_bar_description": "在首页顶部显示按笔记类型、置顶与标签快速切换的筛选栏",
+  "@settings_show_home_filter_bar_description": {
+    "description": "Setting description to show the quick filter bar on the notes home screen."
+  },
+  "filter_all": "全部",
+  "@filter_all": {
+    "description": "Filter chip label to show all notes."
+  },
+  "filter_pinned": "已置顶",
+  "@filter_pinned": {
+    "description": "Filter chip label to show only pinned notes."
+  },
+  "placeholder_filtered_empty": "当前筛选条件下没有笔记。",
+  "@placeholder_filtered_empty": {
+    "description": "Empty state shown when the active home filter matches no notes."
+  },
+  "action_convert_type": "转换笔记类型",
+  "@action_convert_type": {
+    "description": "Menu action to convert a note into another note type."
+  },
+  "dialog_convert_type_title": "选择目标笔记类型",
+  "@dialog_convert_type_title": {
+    "description": "Title of the dialog to pick the target note type."
+  },
+  "snack_bar_converted_type": "已转换为{type}笔记",
+  "@snack_bar_converted_type": {
+    "description": "Snack bar shown after converting a note to another type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_auto_export_run_now": "立即执行自动备份",
+  "@settings_auto_export_run_now": {
+    "description": "Backup settings action to trigger an automatic export immediately."
+  },
+  "settings_auto_export_run_now_description": "立即按当前目录与加密配置执行一次自动备份",
+  "@settings_auto_export_run_now_description": {
+    "description": "Description of the immediate automatic backup action."
+  },
+  "settings_auto_export_max_backups": "自动备份保留份数",
+  "@settings_auto_export_max_backups": {
+    "description": "Setting title for the maximum number of automatic backup files to retain."
+  },
+  "settings_auto_export_max_backups_description": "超出设定份数后自动清理更早的自动备份文件",
+  "@settings_auto_export_max_backups_description": {
+    "description": "Setting description for automatic backup retention."
+  },
+  "settings_auto_export_max_backups_value": "{count, select, 0{不限} other{保留 {count} 份}}",
+  "@settings_auto_export_max_backups_value": {
+    "description": "Formatted value for the automatic backup retention limit.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_export_plain_text": "导出为纯文本（TXT）",
+  "@settings_export_plain_text": {
+    "description": "Setting title to export all notes as plain text .txt files in a ZIP."
+  },
+  "settings_export_plain_text_description": "将全部笔记导出为 TXT 文件并打包为 ZIP",
+  "@settings_export_plain_text_description": {
+    "description": "Setting description to export all notes as plain text .txt files in a ZIP."
+  },
+  "settings_export_by_label": "按标签导出",
+  "@settings_export_by_label": {
+    "description": "Setting title to export notes belonging to a selected tag."
+  },
+  "settings_export_by_label_description": "仅导出指定标签下的笔记（可选 JSON / Markdown / TXT）",
+  "@settings_export_by_label_description": {
+    "description": "Setting description to export notes belonging to a selected tag."
+  },
+  "dialog_export_by_label_title": "选择要导出的标签",
+  "@dialog_export_by_label_title": {
+    "description": "Dialog title for picking which tag to export."
+  },
+  "dialog_export_format_title": "选择导出格式",
+  "@dialog_export_format_title": {
+    "description": "Dialog title for choosing the export format when exporting by tag."
+  },
+  "export_format_json": "JSON 备份",
+  "@export_format_json": {
+    "description": "JSON backup export format option."
+  },
+  "export_format_markdown": "Markdown（ZIP）",
+  "@export_format_markdown": {
+    "description": "Markdown ZIP export format option."
+  },
+  "export_format_plain_text": "纯文本 TXT（ZIP）",
+  "@export_format_plain_text": {
+    "description": "Plain text ZIP export format option."
+  },
+  "settings_share_format": "复制与分享格式",
+  "@settings_share_format": {
+    "description": "Setting title for the default copy and share format."
+  },
+  "settings_share_format_description": "复制或分享带格式笔记时默认使用的输出格式",
+  "@settings_share_format_description": {
+    "description": "Setting description for the default copy and share format."
+  },
+  "share_format_ask": "每次询问",
+  "@share_format_ask": {
+    "description": "Option to ask between plain text and Markdown on copy or share."
+  },
+  "share_format_plain_text": "纯文本",
+  "@share_format_plain_text": {
+    "description": "Option to always copy or share as plain text."
+  },
+  "share_format_markdown": "Markdown",
+  "@share_format_markdown": {
+    "description": "Option to always copy or share as Markdown."
+  },
+  "dialog_copy_format_title": "选择复制格式",
+  "@dialog_copy_format_title": {
+    "description": "Title of the sheet asking which format to copy a note in."
+  },
+  "dialog_share_format_title": "选择分享格式",
+  "@dialog_share_format_title": {
+    "description": "Title of the sheet asking which format to share a note in."
+  },
+  "settings_show_editor_word_count": "编辑器实时字数统计",
+  "@settings_show_editor_word_count": {
+    "description": "Setting title to show live word count and reading time in the editor."
+  },
+  "settings_show_editor_word_count_description": "在编辑页底部显示实时字数与预计阅读时长",
+  "@settings_show_editor_word_count_description": {
+    "description": "Setting description to show live word count and reading time in the editor."
+  },
+  "editor_stats_words_read": "{words} 字 · 约 {minutes} 分钟阅读",
+  "@editor_stats_words_read": {
+    "description": "Compact live word count and reading time indicator in the editor.",
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

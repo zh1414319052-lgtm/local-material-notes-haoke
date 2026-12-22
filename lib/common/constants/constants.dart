@@ -52,6 +52,9 @@ const autoRemoveFromBinValues = [7.0, 14.0, 30.0, 90.0, 180.0, 365.0, 999.0];
 /// Frequencies of the automatic export feature.
 const automaticExportFrequenciesValues = [1.0, 3.0, 7.0, 14.0, 30.0];
 
+/// Maximum number of retained automatic backup files (`0` means unlimited).
+const autoExportMaxBackupsValues = [5.0, 10.0, 20.0, 50.0, 0.0];
+
 /// Delays for the lock feature.
 const lockDelayValues = [0.0, 3.0, 5.0, 10.0, 30.0, 60.0, 120.0, 300.0, 999.0];
 

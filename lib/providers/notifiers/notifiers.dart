@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../common/preferences/preference_key.dart';
 import '../../models/label/label.dart';
+import '../../pages/editor/editor_session_controller.dart';
 import 'confirm_exit_notifier.dart';
 import 'current_note_notifier.dart';
 import 'lock_notifier.dart';
@@ -34,6 +35,9 @@ final fleatherControllerCanUndoNotifier = ValueNotifier(false);
 
 /// Notifier for whether the redo action can be used on the currently displayed note.
 final fleatherControllerCanRedoNotifier = ValueNotifier(false);
+
+/// Notifier for the active editor session (undo/redo, find-in-note, live word count).
+final editorSessionNotifier = ValueNotifier<EditorSessionController?>(null);
 
 /// Notifier for whether the editor is in edit mode.
 final isEditModeNotifier = ValueNotifier(!PreferenceKey.openEditorReadingMode.preferenceOrDefault);

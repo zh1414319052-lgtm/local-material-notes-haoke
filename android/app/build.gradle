@@ -19,14 +19,14 @@ if (keystorePropertiesFile.exists()) {
 }
 
 def isHaokeQa = project.hasProperty('haokeQa') && project.property('haokeQa').toString().toBoolean()
-def resolvedNdkVersion = "27.3.13750724"
+def resolvedNdkVersion = "28.2.13676358"
 def sdkDirPath = localProperties.getProperty('sdk.dir') ?: System.getenv('ANDROID_HOME')
 if (sdkDirPath != null && !new File(sdkDirPath, "ndk/${resolvedNdkVersion}").exists()) {
     def ndkRoot = new File(sdkDirPath, "ndk")
     if (ndkRoot.exists() && ndkRoot.isDirectory()) {
         def installedNdks = ndkRoot.listFiles()?.findAll { it.isDirectory() }?.collect { it.name }?.sort()
         if (installedNdks != null && !installedNdks.isEmpty()) {
-            resolvedNdkVersion = installedNdks.find { it.startsWith("27.") } ?: installedNdks.last()
+            resolvedNdkVersion = installedNdks.find { it.startsWith("28.") } ?: installedNdks.last()
         }
     }
 }

@@ -28,4 +28,26 @@ extension DateTimeExtensions on DateTime {
 
     return '$date ${context.l.about_time_at} $time';
   }
+
+  /// Returns a compact, localized date label for note tiles (e.g. `Today 14:30`, `Yesterday 09:15`, or `Dec 20`).
+  String compactTileDate(BuildContext context) {
+    final localeName = context.l.localeName;
+    final now = DateTime.now();
+    final local = toLocal();
+    final today = DateTime(now.year, now.month, now.day);
+    final dateOnly = DateTime(local.year, local.month, local.day);
+    final dayDiff = today.difference(dateOnly).inDays;
+
+    if (dayDiff == 0) {
+      return context.l.date_today_at(DateFormat.Hm(localeName).format(local));
+    }
+    if (dayDiff == 1) {
+      return context.l.date_yesterday_at(DateFormat.Hm(localeName).format(local));
+    }
+    if (local.year == now.year) {
+      return DateFormat.MMMd(localeName).format(local);
+    }
+
+    return DateFormat.yMMMd(localeName).format(local);
+  }
 }

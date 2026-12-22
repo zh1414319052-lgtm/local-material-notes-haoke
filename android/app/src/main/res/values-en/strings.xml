@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Material Notes</string>
+    <string name="widget_quick_note_label">Quick Note</string>
+    <string name="widget_recent_notes_label">Recent Notes</string>
+    <string name="widget_quick_plain">Text</string>
+    <string name="widget_quick_markdown">Markdown</string>
+    <string name="widget_quick_rich">Rich</string>
+    <string name="widget_quick_checklist">Checklist</string>
+    <string name="widget_notes_empty">No notes yet. Tap + to create one.</string>
+    <string name="widget_note_locked">Locked note</string>
+    <string name="widget_note_untitled">Untitled note</string>
+    <string name="widget_add_note">New note</string>
 </resources>

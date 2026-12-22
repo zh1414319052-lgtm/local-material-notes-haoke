@@ -14,6 +14,7 @@ import '../../../../common/preferences/enums/font.dart';
 import '../../../../common/preferences/preference_key.dart';
 import '../../../../models/note/note.dart';
 import '../../../../providers/notifiers/notifiers.dart';
+import '../../editor_session_controller.dart';
 
 /// Rich text editor.
 class RichTextEditor extends ConsumerStatefulWidget {
@@ -25,6 +26,7 @@ class RichTextEditor extends ConsumerStatefulWidget {
     required this.readOnly,
     required this.autofocus,
     required this.onChanged,
+    required this.session,
   });
 
   /// The note to display.
@@ -42,6 +44,9 @@ class RichTextEditor extends ConsumerStatefulWidget {
   /// Called when the note has changed.
   final ValueChanged<Note> onChanged;
 
+  /// Shared editor session controller for undo/redo, find-in-note, and live stats.
+  final EditorSessionController session;
+
   @override
   ConsumerState<RichTextEditor> createState() => _RichTextEditorState();
 }
@@ -53,11 +58,119 @@ class _RichTextEditorState extends ConsumerState<RichTextEditor> {
   /// Timer to update the undo and redo actions once fleather has updated its history.
   Timer? undoRedoTimer;
 
+  String _findQuery = '';
+  List<(int start, int end)> _matches = [];
+  int _activeMatchIndex = -1;
+
   @override
   void initState() {
     super.initState();
 
     changes = widget.fleatherController.document.changes.listen((_) => onChanged());
+    _syncSessionDelegates();
+  }
+
+  @override
+  void didUpdateWidget(covariant RichTextEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.fleatherController != widget.fleatherController) {
+      unawaited(changes.cancel());
+      changes = widget.fleatherController.document.changes.listen((_) => onChanged());
+    }
+
+    _syncSessionDelegates();
+  }
+
+  void _syncSessionDelegates() {
+    widget.session.registerUndo(
+      canUndoValue: !widget.readOnly && widget.fleatherController.canUndo,
+      canRedoValue: !widget.readOnly && widget.fleatherController.canRedo,
+      onUndo: () {
+        if (widget.fleatherController.canUndo) {
+          widget.fleatherController.undo();
+          updateUndoRedo();
+        }
+      },
+      onRedo: () {
+        if (widget.fleatherController.canRedo) {
+          widget.fleatherController.redo();
+          updateUndoRedo();
+        }
+      },
+    );
+    widget.session.registerFindDelegate(
+      supportsReplaceValue: false,
+      onQueryChanged: _updateFindQuery,
+      onNext: _findNext,
+      onPrevious: _findPrevious,
+    );
+  }
+
+  void _updateFindQuery(String query) {
+    _findQuery = query;
+    _recomputeMatches(selectCurrent: true);
+  }
+
+  void _recomputeMatches({required bool selectCurrent}) {
+    final lowerQuery = _findQuery.toLowerCase();
+    if (lowerQuery.isEmpty) {
+      _matches = [];
+      _activeMatchIndex = -1;
+      widget.session.updateFindMatches(count: 0, activeIndex: -1);
+
+      return;
+    }
+
+    final plainText = widget.fleatherController.document.toPlainText().toLowerCase();
+    final found = <(int, int)>[];
+    var start = 0;
+    while (true) {
+      final idx = plainText.indexOf(lowerQuery, start);
+      if (idx == -1) {
+        break;
+      }
+      found.add((idx, idx + lowerQuery.length));
+      start = idx + lowerQuery.length;
+    }
+
+    _matches = found;
+    if (_matches.isEmpty) {
+      _activeMatchIndex = -1;
+    } else if (selectCurrent || _activeMatchIndex < 0 || _activeMatchIndex >= _matches.length) {
+      _activeMatchIndex = 0;
+    }
+
+    widget.session.updateFindMatches(count: _matches.length, activeIndex: _activeMatchIndex);
+    if (selectCurrent && _activeMatchIndex >= 0) {
+      _selectMatch(_activeMatchIndex);
+    }
+  }
+
+  void _selectMatch(int index) {
+    if (index < 0 || index >= _matches.length) {
+      return;
+    }
+    final (start, end) = _matches[index];
+    widget.fleatherController.updateSelection(TextSelection(baseOffset: start, extentOffset: end));
+  }
+
+  void _findNext() {
+    if (_matches.isEmpty) {
+      return;
+    }
+    _activeMatchIndex = (_activeMatchIndex + 1) % _matches.length;
+    widget.session.updateFindMatches(count: _matches.length, activeIndex: _activeMatchIndex);
+    _selectMatch(_activeMatchIndex);
+  }
+
+  void _findPrevious() {
+    if (_matches.isEmpty) {
+      return;
+    }
+    _activeMatchIndex = (_activeMatchIndex - 1 + _matches.length) % _matches.length;
+    widget.session.updateFindMatches(count: _matches.length, activeIndex: _activeMatchIndex);
+    _selectMatch(_activeMatchIndex);
   }
 
   void onLaunchUrl(String? url) => unawaited(SystemUtils().openLink(url));
@@ -66,6 +179,10 @@ class _RichTextEditorState extends ConsumerState<RichTextEditor> {
   void updateUndoRedo() {
     fleatherControllerCanUndoNotifier.value = widget.fleatherController.canUndo;
     fleatherControllerCanRedoNotifier.value = widget.fleatherController.canRedo;
+    widget.session.updateUndoAvailability(
+      canUndoValue: !widget.readOnly && widget.fleatherController.canUndo,
+      canRedoValue: !widget.readOnly && widget.fleatherController.canRedo,
+    );
   }
 
   void onChanged() {
@@ -80,6 +197,10 @@ class _RichTextEditorState extends ConsumerState<RichTextEditor> {
     final note = widget.note..content = content;
 
     widget.onChanged(note);
+    widget.session.bumpStats();
+    if (_findQuery.isNotEmpty) {
+      _recomputeMatches(selectCurrent: false);
+    }
   }
 
   @override

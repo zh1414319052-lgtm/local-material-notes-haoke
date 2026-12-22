@@ -1,15 +1,15 @@
-import 'package:fleather/fleather.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
 import '../../../../models/note/note_status.dart';
-import '../../../../models/note/types/note_type.dart';
 import '../../../../providers/notifiers/notifiers.dart';
 import '../../../actions/notes/about.dart';
 import '../../../actions/notes/archive.dart';
+import '../../../actions/notes/convert.dart';
 import '../../../actions/notes/copy.dart';
 import '../../../actions/notes/delete.dart';
+import '../../../actions/notes/duplicate.dart';
 import '../../../actions/notes/labels.dart';
 import '../../../actions/notes/lock.dart';
 import '../../../actions/notes/pin.dart';
@@ -25,7 +25,7 @@ import '../../enums/editor/editor_archived_menu_option.dart';
 import '../../enums/editor/editor_available_menu_option.dart';
 import '../../enums/editor/editor_deleted_menu_option.dart';
 
-/// Editor app bar.
+/// Editor app bar with unified undo/redo across all note types, in-note find, duplicate, and type conversion.
 class EditorAppBar extends ConsumerStatefulWidget {
   /// App bar of the editor page allowing to perform actions on the note.
   const EditorAppBar({super.key});
@@ -39,7 +39,7 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
     isEditModeNotifier.value = !isEditModeNotifier.value;
   }
 
-  /// Action to perform on the available [notes] depending on the selected [menuOption].
+  /// Action to perform on the available note depending on the selected [menuOption].
   Future<void> onAvailableMenuOptionSelected(EditorAvailableMenuOption menuOption) async {
     SystemUtils().closeKeyboard();
 
@@ -54,6 +54,12 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
         await copyNote(context, note: note, alreadyAuthenticated: true);
       case EditorAvailableMenuOption.share:
         await shareNote(context, note: note, alreadyAuthenticated: true);
+      case EditorAvailableMenuOption.findInNote:
+        editorSessionNotifier.value?.toggleFindBar();
+      case EditorAvailableMenuOption.duplicate:
+        await duplicateNote(context, ref, note: note, alreadyAuthenticated: true, openDuplicate: true);
+      case EditorAvailableMenuOption.convertType:
+        await convertNoteType(context, ref, note: note);
       case EditorAvailableMenuOption.pin:
       case EditorAvailableMenuOption.unpin:
         await togglePinNotes(context, ref, notes: [note]);
@@ -72,7 +78,7 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
     }
   }
 
-  /// Action to perform on the archived [notes] depending on the selected [menuOption].
+  /// Action to perform on the archived note depending on the selected [menuOption].
   Future<void> onArchivedMenuOptionSelected(EditorArchivedMenuOption menuOption) async {
     SystemUtils().closeKeyboard();
 
@@ -87,6 +93,10 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
         await copyNote(context, note: note, alreadyAuthenticated: true);
       case EditorArchivedMenuOption.share:
         await shareNote(context, note: note, alreadyAuthenticated: true);
+      case EditorArchivedMenuOption.findInNote:
+        editorSessionNotifier.value?.toggleFindBar();
+      case EditorArchivedMenuOption.duplicate:
+        await duplicateNote(context, ref, note: note, alreadyAuthenticated: true, openDuplicate: true);
       case EditorArchivedMenuOption.selectLabels:
         await selectLabels(context, ref, note: note);
       case EditorArchivedMenuOption.unarchive:
@@ -98,7 +108,7 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
     }
   }
 
-  /// Action to perform on the deleted [notes] depending on the selected [menuOption].
+  /// Action to perform on the deleted note depending on the selected [menuOption].
   Future<void> onDeletedMenuOptionSelected(EditorDeletedMenuOption menuOption) async {
     SystemUtils().closeKeyboard();
 
@@ -118,129 +128,116 @@ class _BackAppBarState extends ConsumerState<EditorAppBar> {
     }
   }
 
-  /// Undo the last action in the rich text editor.
-  void undo() {
-    final editorController = fleatherControllerNotifier.value;
-
-    if (editorController == null || !editorController.canUndo) {
-      return;
-    }
-
-    editorController.undo();
-  }
-
-  /// Redo the last action in the rich text editor.
-  void redo() {
-    final editorController = fleatherControllerNotifier.value;
-
-    if (editorController == null || !editorController.canRedo) {
-      return;
-    }
-
-    editorController.redo();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final note = currentNoteNotifier.value;
-
-    if (note == null) {
-      return EmptyPlaceholder();
-    }
-
-    final editorController = fleatherControllerNotifier.value;
-    final showEditorModeButton = PreferenceKey.editorModeButton.preferenceOrDefault;
-    final enableLabels = PreferenceKey.enableLabels.preferenceOrDefault;
-    final lockNote = PreferenceKey.lockNote.preferenceOrDefault;
-
     return ValueListenableBuilder(
-      valueListenable: isEditModeNotifier,
-      builder: (context, isEditMode, child) {
-        return AppBar(
-          leading: BackButton(),
-          actions: [
-            if (note.status == NoteStatus.available) ...[
-              if (note.type == NoteType.richText) ...[
-                ValueListenableBuilder(
-                  valueListenable: fleatherControllerCanUndoNotifier,
-                  builder: (context, canUndo, child) {
-                    final enableUndo = canUndo && editorController != null && isEditMode;
+      valueListenable: currentNoteNotifier,
+      builder: (context, note, _) {
+        if (note == null) {
+          return const EmptyPlaceholder();
+        }
 
-                    return IconButton(
-                      icon: const Icon(Icons.undo),
-                      tooltip: context.l.tooltip_undo,
-                      onPressed: enableUndo ? undo : null,
-                    );
-                  },
-                ),
-                ValueListenableBuilder(
-                  valueListenable: fleatherControllerCanRedoNotifier,
-                  builder: (context, canRedo, child) {
-                    final enableRedo = canRedo && editorController != null && isEditMode;
+        final showEditorModeButton = PreferenceKey.editorModeButton.preferenceOrDefault;
+        final enableLabels = PreferenceKey.enableLabels.preferenceOrDefault;
+        final lockNote = PreferenceKey.lockNote.preferenceOrDefault;
 
-                    return IconButton(
-                      icon: const Icon(Icons.redo),
-                      tooltip: context.l.tooltip_redo,
-                      onPressed: enableRedo ? redo : null,
-                    );
-                  },
-                ),
-              ],
-              if (showEditorModeButton)
-                ValueListenableBuilder(
-                  valueListenable: isEditModeNotifier,
-                  builder: (context, isEditMode, child) => IconButton(
-                    icon: Icon(isEditMode ? Icons.visibility : Icons.edit),
-                    tooltip: isEditMode
-                        ? context.l.tooltip_fab_toggle_editor_mode_read
-                        : context.l.tooltip_fab_toggle_editor_mode_edit,
-                    onPressed: switchMode,
-                  ),
-                ),
-              PopupMenuButton<EditorAvailableMenuOption>(
-                itemBuilder: (context) => ([
-                  EditorAvailableMenuOption.copy.popupMenuItem(context),
-                  EditorAvailableMenuOption.share.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  if (note.pinned) EditorAvailableMenuOption.unpin.popupMenuItem(context),
-                  if (!note.pinned) EditorAvailableMenuOption.pin.popupMenuItem(context),
-                  if (lockNote && note.locked) EditorAvailableMenuOption.unlock.popupMenuItem(context),
-                  if (lockNote && !note.locked) EditorAvailableMenuOption.lock.popupMenuItem(context),
-                  if (enableLabels) EditorAvailableMenuOption.selectLabels.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  EditorAvailableMenuOption.archive.popupMenuItem(context),
-                  EditorAvailableMenuOption.delete.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  EditorAvailableMenuOption.about.popupMenuItem(context),
-                ]),
-                onSelected: onAvailableMenuOptionSelected,
-              ),
-            ],
-            if (note.status == NoteStatus.archived)
-              PopupMenuButton<EditorArchivedMenuOption>(
-                itemBuilder: (context) => ([
-                  EditorArchivedMenuOption.copy.popupMenuItem(context),
-                  EditorArchivedMenuOption.share.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  EditorArchivedMenuOption.unarchive.popupMenuItem(context),
-                  EditorArchivedMenuOption.delete.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  EditorArchivedMenuOption.about.popupMenuItem(context),
-                ]),
-                onSelected: onArchivedMenuOptionSelected,
-              ),
-            if (note.status == NoteStatus.deleted)
-              PopupMenuButton<EditorDeletedMenuOption>(
-                itemBuilder: (context) => ([
-                  EditorDeletedMenuOption.restore.popupMenuItem(context),
-                  EditorDeletedMenuOption.deletePermanently.popupMenuItem(context),
-                  const PopupMenuDivider(),
-                  EditorDeletedMenuOption.about.popupMenuItem(context),
-                ]),
-                onSelected: onDeletedMenuOptionSelected,
-              ),
-            Gap(Sizes.appBarEnd.size),
-          ],
+        return ValueListenableBuilder(
+          valueListenable: isEditModeNotifier,
+          builder: (context, isEditMode, child) {
+            return ValueListenableBuilder(
+              valueListenable: editorSessionNotifier,
+              builder: (context, session, _) {
+                return AppBar(
+                  leading: const BackButton(),
+                  actions: [
+                    if (note.status == NoteStatus.available && session != null) ...[
+                      ValueListenableBuilder<bool>(
+                        valueListenable: session.canUndo,
+                        builder: (context, canUndo, _) {
+                          return IconButton(
+                            icon: const Icon(Icons.undo),
+                            tooltip: context.l.tooltip_undo,
+                            onPressed: canUndo ? session.undo : null,
+                          );
+                        },
+                      ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: session.canRedo,
+                        builder: (context, canRedo, _) {
+                          return IconButton(
+                            icon: const Icon(Icons.redo),
+                            tooltip: context.l.tooltip_redo,
+                            onPressed: canRedo ? session.redo : null,
+                          );
+                        },
+                      ),
+                    ],
+                    if (note.status != NoteStatus.deleted && session != null)
+                      IconButton(
+                        icon: const Icon(Icons.find_in_page_outlined),
+                        tooltip: context.l.action_find_in_note,
+                        onPressed: session.toggleFindBar,
+                      ),
+                    if (note.status == NoteStatus.available) ...[
+                      if (showEditorModeButton)
+                        IconButton(
+                          icon: Icon(isEditMode ? Icons.visibility : Icons.edit),
+                          tooltip: isEditMode
+                              ? context.l.tooltip_fab_toggle_editor_mode_read
+                              : context.l.tooltip_fab_toggle_editor_mode_edit,
+                          onPressed: switchMode,
+                        ),
+                      PopupMenuButton<EditorAvailableMenuOption>(
+                        itemBuilder: (context) => ([
+                          EditorAvailableMenuOption.copy.popupMenuItem(context),
+                          EditorAvailableMenuOption.share.popupMenuItem(context),
+                          EditorAvailableMenuOption.duplicate.popupMenuItem(context),
+                          EditorAvailableMenuOption.convertType.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          if (note.pinned) EditorAvailableMenuOption.unpin.popupMenuItem(context),
+                          if (!note.pinned) EditorAvailableMenuOption.pin.popupMenuItem(context),
+                          if (lockNote && note.locked) EditorAvailableMenuOption.unlock.popupMenuItem(context),
+                          if (lockNote && !note.locked) EditorAvailableMenuOption.lock.popupMenuItem(context),
+                          if (enableLabels) EditorAvailableMenuOption.selectLabels.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          EditorAvailableMenuOption.archive.popupMenuItem(context),
+                          EditorAvailableMenuOption.delete.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          EditorAvailableMenuOption.about.popupMenuItem(context),
+                        ]),
+                        onSelected: onAvailableMenuOptionSelected,
+                      ),
+                    ],
+                    if (note.status == NoteStatus.archived)
+                      PopupMenuButton<EditorArchivedMenuOption>(
+                        itemBuilder: (context) => ([
+                          EditorArchivedMenuOption.copy.popupMenuItem(context),
+                          EditorArchivedMenuOption.share.popupMenuItem(context),
+                          EditorArchivedMenuOption.duplicate.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          EditorArchivedMenuOption.unarchive.popupMenuItem(context),
+                          EditorArchivedMenuOption.delete.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          EditorArchivedMenuOption.about.popupMenuItem(context),
+                        ]),
+                        onSelected: onArchivedMenuOptionSelected,
+                      ),
+                    if (note.status == NoteStatus.deleted)
+                      PopupMenuButton<EditorDeletedMenuOption>(
+                        itemBuilder: (context) => ([
+                          EditorDeletedMenuOption.restore.popupMenuItem(context),
+                          EditorDeletedMenuOption.deletePermanently.popupMenuItem(context),
+                          const PopupMenuDivider(),
+                          EditorDeletedMenuOption.about.popupMenuItem(context),
+                        ]),
+                        onSelected: onDeletedMenuOptionSelected,
+                      ),
+                    Gap(Sizes.appBarEnd.size),
+                  ],
+                );
+              },
+            );
+          },
         );
       },
     );

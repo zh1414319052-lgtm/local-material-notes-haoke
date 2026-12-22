@@ -9,6 +9,7 @@ import '../../../../providers/notifiers/notifiers.dart';
 import '../../../actions/notes/archive.dart';
 import '../../../actions/notes/copy.dart';
 import '../../../actions/notes/delete.dart';
+import '../../../actions/notes/duplicate.dart';
 import '../../../actions/notes/labels.dart';
 import '../../../actions/notes/lock.dart';
 import '../../../actions/notes/pin.dart';
@@ -47,6 +48,8 @@ class NotesSelectionAppBar extends ConsumerWidget {
         await copyNotes(context, notes: notes);
       case SelectionAvailableMenuOption.share:
         await shareNotes(context, notes: notes);
+      case SelectionAvailableMenuOption.duplicate:
+        await duplicateNotes(context, ref, notes: notes);
       case SelectionAvailableMenuOption.togglePin:
         await togglePinNotes(context, ref, notes: notes);
       case SelectionAvailableMenuOption.toggleLock:
@@ -121,6 +124,7 @@ class NotesSelectionAppBar extends ConsumerWidget {
             itemBuilder: (context) => ([
               SelectionAvailableMenuOption.copy.popupMenuItem(context),
               SelectionAvailableMenuOption.share.popupMenuItem(context),
+              SelectionAvailableMenuOption.duplicate.popupMenuItem(context),
               const PopupMenuDivider(),
               SelectionAvailableMenuOption.togglePin.popupMenuItem(context),
               if (lockNote) SelectionAvailableMenuOption.toggleLock.popupMenuItem(context),

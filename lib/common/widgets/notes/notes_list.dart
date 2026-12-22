@@ -10,6 +10,7 @@ import '../../../providers/preferences/preferences_provider.dart';
 import '../../constants/paddings.dart';
 import '../../constants/separators.dart';
 import '../../constants/sizes.dart';
+import '../../extensions/build_context_extension.dart';
 import '../../preferences/enums/layout.dart';
 import '../../preferences/preference_key.dart';
 import '../placeholders/empty_placeholder.dart';
@@ -20,7 +21,7 @@ import 'note_tile.dart';
 /// List of notes.
 class NotesList extends ConsumerWidget {
   /// Default constructor.
-  const NotesList({super.key, required this.notesStatus, this.label});
+  const NotesList({super.key, required this.notesStatus, this.label, this.filterPredicate});
 
   /// The status of the notes in the page.
   final NoteStatus notesStatus;
@@ -30,9 +31,12 @@ class NotesList extends ConsumerWidget {
   /// Used instead of [currentLabelFilter] to avoid a provider rebuild when it changes.
   final Label? label;
 
+  /// Optional in-memory filter applied to the displayed notes.
+  final bool Function(Note note)? filterPredicate;
+
   /// Returns the child of the widget.
   ///
-  /// The child is either an empty placeholder if the [notes] are empty, are the [notes] list otherwise.
+  /// The child is either an empty placeholder if the [notes] are empty, or the [notes] list otherwise.
   Widget child(BuildContext context, WidgetRef ref, List<Note> notes) {
     if (notes.isEmpty) {
       return switch (notesStatus) {
@@ -40,6 +44,21 @@ class NotesList extends ConsumerWidget {
         NoteStatus.archived => EmptyPlaceholder.archived(context),
         NoteStatus.deleted => EmptyPlaceholder.deleted(context),
       };
+    }
+
+    final visibleNotes = filterPredicate == null ? notes : notes.where(filterPredicate!).toList();
+    if (visibleNotes.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: Paddings.all(32),
+          child: Text(
+            context.l.placeholder_filtered_empty,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
+      );
     }
 
     final showTilesBackground = PreferenceKey.showTilesBackground.preferenceOrDefault;
@@ -54,9 +73,9 @@ class NotesList extends ConsumerWidget {
     return layout == Layout.list
         ? ListView.separated(
             padding: showTilesBackground ? Paddings.notesWithBackground : Paddings.fab,
-            itemCount: notes.length,
+            itemCount: visibleNotes.length,
             itemBuilder: (context, index) {
-              final note = notes[index];
+              final note = visibleNotes[index];
 
               return NoteTile(key: ValueKey(note.id), note: note);
             },
@@ -72,9 +91,9 @@ class NotesList extends ConsumerWidget {
             mainAxisSpacing: Sizes.notesGridLayoutSpacing.size,
             crossAxisSpacing: Sizes.notesGridLayoutSpacing.size,
             crossAxisCount: crossAxisCount,
-            itemCount: notes.length,
+            itemCount: visibleNotes.length,
             itemBuilder: (context, index) {
-              final note = notes[index];
+              final note = visibleNotes[index];
 
               return NoteTile(key: ValueKey(note.id), note: note);
             },

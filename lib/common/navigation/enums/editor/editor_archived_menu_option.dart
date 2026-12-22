@@ -10,6 +10,12 @@ enum EditorArchivedMenuOption {
   /// Share the notes.
   share(Icons.share),
 
+  /// Find text inside the note.
+  findInNote(Icons.find_in_page),
+
+  /// Duplicate the note.
+  duplicate(Icons.content_copy),
+
   /// Select the labels of the note.
   selectLabels(Icons.label),
 
@@ -35,6 +41,10 @@ enum EditorArchivedMenuOption {
         return context.fl.copyButtonLabel;
       case share:
         return context.fl.shareButtonLabel;
+      case findInNote:
+        return context.l.action_find_in_note;
+      case duplicate:
+        return context.l.action_duplicate;
       case selectLabels:
         return context.l.menu_action_select_labels;
       case unarchive:
