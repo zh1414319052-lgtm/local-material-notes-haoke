@@ -5,19 +5,27 @@ import '../../../../common/constants/paddings.dart';
 import '../../../../common/extensions/build_context_extension.dart';
 import '../../../../common/preferences/preference_key.dart';
 import '../../../../models/note/note.dart';
-import '../../../../common/actions/notes/edit.dart';
 import '../../../../providers/notifiers/notifiers.dart';
 
 /// Title editor.
 class TitleEditor extends ConsumerStatefulWidget {
   /// Text field allowing to edit the title of a note.
-  const TitleEditor({super.key, required this.readOnly, required this.isNewNote, required this.onSubmitted});
+  const TitleEditor({
+    super.key,
+    required this.readOnly,
+    required this.isNewNote,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
 
   /// Whether the page is read only.
   final bool readOnly;
 
   /// Whether the note was just created.
   final bool isNewNote;
+
+  /// Called when the title changes so saving can be debounced with content edits.
+  final ValueChanged<Note> onChanged;
 
   /// Called when the title is submitted.
   final VoidCallback onSubmitted;
@@ -44,7 +52,7 @@ class _TitleEditorState extends ConsumerState<TitleEditor> {
     super.dispose();
   }
 
-  /// Saves the [newTitle] of the [note] in the database.
+  /// Updates the [note]'s title and schedules a debounced save.
   void onChanged(Note? note, String? newTitle) {
     if (note == null || newTitle == null) {
       return;
@@ -52,7 +60,7 @@ class _TitleEditorState extends ConsumerState<TitleEditor> {
 
     note.title = newTitle;
 
-    editNote(ref, note);
+    widget.onChanged(note);
   }
 
   @override

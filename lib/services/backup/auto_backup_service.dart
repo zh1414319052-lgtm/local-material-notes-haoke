@@ -154,10 +154,10 @@ class AutoExportUtils {
     }
 
     final encrypt = PreferenceKey.autoExportEncryption.preferenceOrDefault;
-    final password = await PreferenceKey.autoExportPassword.preferenceOrDefaultSecure;
 
     var exported = false;
     try {
+      final password = encrypt ? await PreferenceKey.autoExportPassword.preferenceOrDefaultSecure : '';
       exported = await ManualBackupService().autoExportAsJson(encrypt, password);
     } catch (exception, stackTrace) {
       logger.e(exception.toString(), exception, stackTrace);

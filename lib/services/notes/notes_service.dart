@@ -5,10 +5,13 @@ import '../../common/constants/constants.dart';
 import '../../common/constants/environment.dart';
 import '../../common/constants/labels.dart';
 import '../../common/constants/notes.dart';
+import '../../common/preferences/preference_key.dart';
 import '../../models/label/label.dart';
 import '../../models/note/note.dart';
 import '../../models/note/note_status.dart';
+import '../../models/note/types/note_type.dart';
 import '../database_service.dart';
+import 'notes_search.dart';
 
 /// Service for the notes database.
 ///
@@ -139,56 +142,66 @@ class NotesService {
     ];
   }
 
-  /// Returns all the notes with the [notesStatus] that match the [search].
-  ///
-  /// If [label] is set, the search should be performed on the notes that have that label.
-  Future<List<Note>> search(String search, NoteStatus notesStatus, String? label) async {
-    final searchWords = Isar.splitWords(search.toLowerCase());
+  /// Maximum number of content-matched notes returned by [search].
+  static const int searchContentLimit = 50;
 
-    final statusArchivedFilter = notesStatus == NoteStatus.archived;
-    final statusDeletedFilter = notesStatus == NoteStatus.deleted;
+  /// Returns all the notes with the [notesStatus] that match [search] in their title or content.
+  ///
+  /// Title matches are returned first, followed by content matches (capped at [searchContentLimit]).
+  /// If [label] is set, the search is restricted to notes that have that label.
+  Future<List<Note>> search(String search, NoteStatus notesStatus, String? label) async {
+    if (!isValidSearchQuery(search)) {
+      return [];
+    }
+
+    final matchIds = await searchNotesInIsolate(
+      databaseName: DatabaseService.databaseName,
+      databaseDirectory: DatabaseService().databaseDirectory,
+      query: search,
+      notesStatus: notesStatus,
+      label: label,
+      lockNote: PreferenceKey.lockNote.preferenceOrDefault,
+      lockLabel: PreferenceKey.lockLabel.preferenceOrDefault,
+      contentLimit: searchContentLimit,
+    );
+
+    final comparator = Note.comparatorFromPreferences();
+    final titleNotes = await _loadNotesByTypedIds(matchIds.titleMatches)
+      ..sort(comparator);
+    final contentNotes = await _loadNotesByTypedIds(matchIds.contentMatches)
+      ..sort(comparator);
+
+    return [...titleNotes, ...contentNotes];
+  }
+
+  Future<List<Note>> _loadNotesByTypedIds(List<(NoteType, int)> typedIds) async {
+    if (typedIds.isEmpty) {
+      return [];
+    }
+
+    final plainIds = <int>[];
+    final markdownIds = <int>[];
+    final richIds = <int>[];
+    final checklistIds = <int>[];
+
+    for (final (type, id) in typedIds) {
+      switch (type) {
+        case NoteType.plainText:
+          plainIds.add(id);
+        case NoteType.markdown:
+          markdownIds.add(id);
+        case NoteType.richText:
+          richIds.add(id);
+        case NoteType.checklist:
+          checklistIds.add(id);
+      }
+    }
 
     return [
-      ...await (_plainTextNotes
-          .filter()
-          .archivedEqualTo(statusArchivedFilter)
-          .deletedEqualTo(statusDeletedFilter)
-          .optional(label != null, (q) => q.labels((q2) => q2.nameEqualTo(label!)))
-          .allOf<String, PlainTextNote>(
-            searchWords,
-            (q, word) => q.group((q2) => q2.titleIndexedElementStartsWith(word)),
-          )
-          .findAll()),
-      ...await (_markdownNotes
-          .filter()
-          .archivedEqualTo(statusArchivedFilter)
-          .deletedEqualTo(statusDeletedFilter)
-          .optional(label != null, (q) => q.labels((q2) => q2.nameEqualTo(label!)))
-          .allOf<String, MarkdownNote>(
-            searchWords,
-            (q, word) => q.group((q2) => q2.titleIndexedElementStartsWith(word)),
-          )
-          .findAll()),
-      ...await (_richTextNotes
-          .filter()
-          .archivedEqualTo(statusArchivedFilter)
-          .deletedEqualTo(statusDeletedFilter)
-          .optional(label != null, (q) => q.labels((q2) => q2.nameEqualTo(label!)))
-          .allOf<String, RichTextNote>(
-            searchWords,
-            (q, word) => q.group((q2) => q2.titleIndexedElementStartsWith(word)),
-          )
-          .findAll()),
-      ...await (_checklistNotes
-          .filter()
-          .archivedEqualTo(statusArchivedFilter)
-          .deletedEqualTo(statusDeletedFilter)
-          .optional(label != null, (q) => q.labels((q2) => q2.nameEqualTo(label!)))
-          .allOf<String, ChecklistNote>(
-            searchWords,
-            (q, word) => q.group((q2) => q2.titleIndexedElementStartsWith(word)),
-          )
-          .findAll()),
+      if (plainIds.isNotEmpty) ...(await _plainTextNotes.getAll(plainIds)).nonNulls,
+      if (markdownIds.isNotEmpty) ...(await _markdownNotes.getAll(markdownIds)).nonNulls,
+      if (richIds.isNotEmpty) ...(await _richTextNotes.getAll(richIds)).nonNulls,
+      if (checklistIds.isNotEmpty) ...(await _checklistNotes.getAll(checklistIds)).nonNulls,
     ];
   }
 

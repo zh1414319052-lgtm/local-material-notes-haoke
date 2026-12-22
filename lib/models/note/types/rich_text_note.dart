@@ -50,28 +50,35 @@ class RichTextNote extends Note {
   /// Rich text note from [json] data.
   factory RichTextNote.fromJson(Map<String, dynamic> json) => _$RichTextNoteFromJson(json);
 
-  /// Rich text note from [json] data, encrypted with [password].
-  factory RichTextNote.fromJsonEncrypted(Map<String, dynamic> json, String password) => _$RichTextNoteFromJson(json)
-    ..title = (json['title'] as String).isEmpty ? '' : EncryptionUtils().decrypt(password, json['title'] as String)
-    ..content = EncryptionUtils().decrypt(password, json['content'] as String);
+  /// Rich text note from [json] data, decrypted with [encrypter].
+  factory RichTextNote.fromJsonEncrypted(Map<String, dynamic> json, Encrypter encrypter) {
+    final decryptedContent = EncryptionUtils().decryptText(encrypter, (json['content'] as String?) ?? '');
+
+    return _$RichTextNoteFromJson(json)
+      ..title = EncryptionUtils().decryptText(encrypter, (json['title'] as String?) ?? '')
+      ..content = decryptedContent.isEmpty ? _emptyContent : decryptedContent;
+  }
 
   /// Rich text note to JSON.
   @override
   Map<String, dynamic> toJson() => _$RichTextNoteToJson(this);
 
   @override
-  Note encrypted(String password) => this
-    ..title = isTitleEmpty ? '' : EncryptionUtils().encrypt(password, title)
-    ..content = EncryptionUtils().encrypt(password, content);
+  Note encrypted(Encrypter encrypter) => this
+    ..title = EncryptionUtils().encryptText(encrypter, title)
+    ..content = EncryptionUtils().encryptText(encrypter, content);
 
-  /// Returns whether the [contentAsJson] is fleather data.
+  /// Returns whether [contentAsJson] is valid fleather data.
   ///
-  /// If the content is encrypted the [encryptionPassword] should be provided.
-  static bool isFleatherData(dynamic contentAsJson, [String? encryptionPassword]) {
+  /// If the content is encrypted, [encrypter] must be provided.
+  static bool isFleatherData(dynamic contentAsJson, [Encrypter? encrypter]) {
+    if (contentAsJson is! String || contentAsJson.isEmpty) {
+      return false;
+    }
+
     try {
-      final content = jsonDecode(
-        encryptionPassword != null ? EncryptionUtils().decrypt(encryptionPassword, contentAsJson) : contentAsJson,
-      );
+      final decodedString = encrypter != null ? EncryptionUtils().decryptText(encrypter, contentAsJson) : contentAsJson;
+      final content = jsonDecode(decodedString);
       ParchmentDocument.fromJson(content);
     } catch (_) {
       return false;
@@ -111,9 +118,21 @@ class RichTextNote extends Note {
   String get contentAsMarkdown => parchmentMarkdownCodec.encode(document);
 
   @ignore
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  String? _cachedContentPreviewSource;
+
+  @ignore
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  String? _cachedContentPreview;
+
+  @ignore
   @override
   String get contentPreview {
-    var content = '';
+    if (_cachedContentPreviewSource == content && _cachedContentPreview != null) {
+      return _cachedContentPreview!;
+    }
+
+    final buffer = StringBuffer();
 
     for (final child in document.root.children) {
       final operations = child.toDelta().toList();
@@ -138,14 +157,18 @@ class RichTextNote extends Note {
 
         if (checklist) {
           final checked = nextOperation.attributes!.containsKey('checked');
-          content += '${checked ? '✅' : '⬜'} ${operation.value}';
+          buffer.write('${checked ? '✅' : '⬜'} ${operation.value}');
         } else {
-          content += operation.value.toString();
+          buffer.write(operation.value.toString());
         }
       }
     }
 
-    return content.trim();
+    final preview = buffer.toString().trim();
+    _cachedContentPreviewSource = content;
+    _cachedContentPreview = preview;
+
+    return preview;
   }
 
   @ignore

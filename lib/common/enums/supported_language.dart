@@ -41,7 +41,7 @@ enum SupportedLanguage {
   uk(Locale('uk'), .93),
 
   /// Chinese Simplified.
-  zh(Locale('zh'), .99),
+  zh(Locale('zh'), 1),
 
   /// Chinese Traditional.
   zhTW(Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), .93);

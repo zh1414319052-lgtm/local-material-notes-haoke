@@ -1,15 +1,15 @@
 import 'package:dart_helper_utils/dart_helper_utils.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locale_names/locale_names.dart';
-import 'package:restart_app/restart_app.dart';
 import 'package:settings_tiles/settings_tiles.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../common/constants/constants.dart';
 import '../../../common/constants/paddings.dart';
 import '../../../common/enums/supported_language.dart';
 import '../../../common/extensions/build_context_extension.dart';
+import '../../../common/l10n/app_language_resolver.dart';
 import '../../../common/navigation/app_bars/basic_app_bar.dart';
 import '../../../common/navigation/top_navigation.dart';
 import '../../../common/preferences/enums/font.dart';
@@ -34,14 +34,18 @@ class _SettingsAppearancePageState extends ConsumerState<SettingsAppearancePage>
     launchUrl(Uri(scheme: 'https', host: 'crowdin.com', path: 'project/localmaterialnotes'));
   }
 
-  /// Sets the language to the new [locale].
-  Future<void> _submittedLanguage(Locale locale) async {
-    await SystemUtils().setLocale(locale);
+  /// Sets the language preference to [preferenceValue] and applies it immediately.
+  Future<void> _submittedLanguage(String preferenceValue) async {
+    final resolvedLocale = await SystemUtils().setLocalePreference(preferenceValue);
 
-    // The Restart package crashes the app if used in debug mode
-    if (kReleaseMode) {
-      await Restart.restartApp();
-    }
+    ref.read(preferencesProvider.notifier).update(WatchedPreferences(locale: resolvedLocale));
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext != null && navContext.mounted) {
+        SystemUtils().setQuickActions(navContext);
+      }
+    });
   }
 
   /// Sets the theme to the new [themeMode].
@@ -81,7 +85,12 @@ class _SettingsAppearancePageState extends ConsumerState<SettingsAppearancePage>
 
   @override
   Widget build(BuildContext context) {
-    final locale = SystemUtils().appLocale;
+    final locale = ref.watch(preferencesProvider.select((preferences) => preferences.locale));
+    final followingSystem = SystemUtils().isFollowingSystemLocale;
+    final currentPreference = followingSystem ? systemLocalePreferenceValue : locale.toLanguageTag();
+    final languageLabel = followingSystem
+        ? '${context.l.settings_language_system} (${locale.nativeDisplayLanguage.capitalizeFirstLetter})'
+        : locale.nativeDisplayLanguage.capitalizeFirstLetter;
 
     final themeMode = ref.watch(preferencesProvider.select((preferences) => preferences.themeMode));
     final dynamicTheming = ref.watch(preferencesProvider.select((preferences) => preferences.dynamicTheming));
@@ -103,15 +112,23 @@ class _SettingsAppearancePageState extends ConsumerState<SettingsAppearancePage>
                 icon: SettingTileIcon(Icons.language),
                 title: Text(context.l.settings_language),
                 trailing: TextButton.icon(onPressed: _openCrowdin, label: Text(context.l.settings_language_contribute)),
-                value: SettingTileValue(locale.nativeDisplayLanguage.capitalizeFirstLetter),
+                value: SettingTileValue(languageLabel),
                 dialogTitle: context.l.settings_language,
-                options: SupportedLanguage.values
-                    .map(
-                      (language) =>
-                          (value: language.locale, title: language.nativeName, subtitle: language.completionFormatted),
-                    )
-                    .toList(),
-                initialOption: locale,
+                options: [
+                  (
+                    value: systemLocalePreferenceValue,
+                    title: context.l.settings_language_system,
+                    subtitle: context.l.settings_language_system_subtitle,
+                  ),
+                  ...SupportedLanguage.values.map(
+                    (language) => (
+                      value: language.locale.toLanguageTag(),
+                      title: language.nativeName,
+                      subtitle: language.completionFormatted,
+                    ),
+                  ),
+                ],
+                initialOption: currentPreference,
                 onSubmitted: _submittedLanguage,
               ),
               SettingSection(

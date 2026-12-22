@@ -20,20 +20,31 @@ class DatabaseService {
 
   DatabaseService._internal();
 
+  /// Isar collection schemas used by the database.
+  static const List<CollectionSchema<dynamic>> schemas = [
+    NoteSchema,
+    PlainTextNoteSchema,
+    RichTextNoteSchema,
+    MarkdownNoteSchema,
+    ChecklistNoteSchema,
+    LabelSchema,
+  ];
+
+  /// Name of the Isar database.
+  static const String databaseName = 'materialnotes';
+
+  /// Directory where the Isar database is stored.
+  late final String databaseDirectory;
+
   /// Isar database instance.
   late final Isar database;
 
   /// Ensures the service is initialized.
   Future<void> ensureInitialized() async {
-    final databaseName = 'materialnotes';
-    final databaseDirectory = (await getApplicationDocumentsDirectory()).path;
+    databaseDirectory = (await getApplicationDocumentsDirectory()).path;
 
     // Initialize the database
-    database = await Isar.open(
-      [NoteSchema, PlainTextNoteSchema, RichTextNoteSchema, MarkdownNoteSchema, ChecklistNoteSchema, LabelSchema],
-      name: databaseName,
-      directory: databaseDirectory,
-    );
+    database = await Isar.open(schemas, name: databaseName, directory: databaseDirectory);
 
     // Initialize the models services
     await LabelsService().ensureInitialized();

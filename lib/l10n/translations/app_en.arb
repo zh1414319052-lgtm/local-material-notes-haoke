@@ -1047,7 +1047,7 @@
   "@dialog_export_encryption_switch": {
     "description": "Text for the switch to toggle the encryption of the export in the dialog to manually or automatically exporting the notes as JSON."
   },
-  "dialog_export_encryption_description": "The title and the content of the notes will be encrypted using your password. It should be randomly generated, exactly 32 characters long, strong (at least 1 lowercase, 1 uppercase, 1 number and 1 special character) and securely stored.",
+  "dialog_export_encryption_description": "The title and the content of the notes will be encrypted using your password. It should be strong, at least 12 characters long (at least 1 lowercase, 1 uppercase, 1 number and 1 special character) and securely stored.",
   "@dialog_export_encryption_description": {
     "description": "Description for the encryption feature when the switch to toggle the encryption of the export is enabled."
   },
@@ -1502,5 +1502,41 @@
   "snack_bar_confirm_exiting": "Press back again to exit the application.",
   "@snack_bar_confirm_exiting": {
     "description": "Snack bar asking the user to confirm exiting the application by pressing back again."
+  },
+  "settings_language_system": "Follow system",
+  "@settings_language_system": {
+    "description": "Language option that follows the system primary language."
+  },
+  "settings_language_system_subtitle": "Follow the system primary language automatically",
+  "@settings_language_system_subtitle": {
+    "description": "Subtitle of the follow-system language option."
+  },
+  "snack_bar_import_invalid_file": "The selected file is not a valid backup.",
+  "@snack_bar_import_invalid_file": {
+    "description": "Snack bar shown when the imported JSON file is malformed or unsupported."
+  },
+  "search_hint_content": "Search titles and content",
+  "@search_hint_content": {
+    "description": "Hint text shown inside the notes search view."
+  },
+  "search_no_results": "No matching notes found",
+  "@search_no_results": {
+    "description": "Empty state text shown in the search view when no notes match the query."
+  },
+  "settings_haoke_tools": "Haoke Tools",
+  "@settings_haoke_tools": {
+    "description": "Title of the About link to the Haoke Tools website."
+  },
+  "settings_haoke_tools_description": "Visit haoke.org for updates and more tools",
+  "@settings_haoke_tools_description": {
+    "description": "Description of the About link to the Haoke Tools website."
+  },
+  "snack_bar_open_link_failed": "Unable to open the link in an external browser.",
+  "@snack_bar_open_link_failed": {
+    "description": "Snack bar shown when launching an external link fails."
+  },
+  "app_about_community_edition": "Community-enhanced build based on the open-source Material Notes project (Maël Chiotti, AGPL-3.0).",
+  "@app_about_community_edition": {
+    "description": "Attribution text shown in the About dialog explaining the Haoke community-enhanced build."
   }
 }

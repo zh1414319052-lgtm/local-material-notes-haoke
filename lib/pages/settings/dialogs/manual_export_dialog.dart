@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../common/extensions/build_context_extension.dart';
 import '../../../common/extensions/string_extension.dart';
+import '../../../common/files/encryption_utils.dart';
 import '../../../common/preferences/preference_key.dart';
 import '../widgets/encrypt_password_form.dart';
 
@@ -33,7 +34,10 @@ class _ManualExportDialogState extends State<ManualExportDialog> {
 
   /// Updates [ok].
   void _updateOk() {
-    ok = !_encrypt || (_encrypt && (_password?.isStrongPassword ?? false));
+    final password = _password;
+    ok =
+        !_encrypt ||
+        (password != null && password.length >= EncryptionUtils.minimumPasswordLength && password.isStrongPassword);
   }
 
   /// Updates [_encrypt], [_password] and [ok].

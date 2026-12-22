@@ -47,19 +47,27 @@ class MarkdownNote extends Note {
   /// Plain text note from [json] data.
   factory MarkdownNote.fromJson(Map<String, dynamic> json) => _$MarkdownNoteFromJson(json);
 
-  /// Plain text note from [json] data, encrypted with [password].
-  factory MarkdownNote.fromJsonEncrypted(Map<String, dynamic> json, String password) => _$MarkdownNoteFromJson(json)
-    ..title = (json['title'] as String).isEmpty ? '' : EncryptionUtils().decrypt(password, json['title'] as String)
-    ..content = EncryptionUtils().decrypt(password, json['content'] as String);
+  /// Markdown note from [json] data, decrypted with [encrypter].
+  factory MarkdownNote.fromJsonEncrypted(Map<String, dynamic> json, Encrypter encrypter) => _$MarkdownNoteFromJson(json)
+    ..title = EncryptionUtils().decryptText(encrypter, (json['title'] as String?) ?? '')
+    ..content = EncryptionUtils().decryptText(encrypter, (json['content'] as String?) ?? '');
 
-  /// Plain text note to JSON.
+  /// Markdown note to JSON.
   @override
   Map<String, dynamic> toJson() => _$MarkdownNoteToJson(this);
 
   @override
-  Note encrypted(String password) => this
-    ..title = isTitleEmpty ? '' : EncryptionUtils().encrypt(password, title)
-    ..content = EncryptionUtils().encrypt(password, content);
+  Note encrypted(Encrypter encrypter) => this
+    ..title = EncryptionUtils().encryptText(encrypter, title)
+    ..content = EncryptionUtils().encryptText(encrypter, content);
+
+  @ignore
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  String? _cachedContentPreviewSource;
+
+  @ignore
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  String? _cachedContentPreview;
 
   @ignore
   @override
@@ -71,7 +79,17 @@ class MarkdownNote extends Note {
 
   @ignore
   @override
-  String get contentPreview => contentAsText.trim();
+  String get contentPreview {
+    if (_cachedContentPreviewSource == content && _cachedContentPreview != null) {
+      return _cachedContentPreview!;
+    }
+
+    final preview = contentAsText.trim();
+    _cachedContentPreviewSource = content;
+    _cachedContentPreview = preview;
+
+    return preview;
+  }
 
   @ignore
   @override

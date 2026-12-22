@@ -47,19 +47,20 @@ class PlainTextNote extends Note {
   /// Plain text note from [json] data.
   factory PlainTextNote.fromJson(Map<String, dynamic> json) => _$PlainTextNoteFromJson(json);
 
-  /// Plain text note from [json] data, encrypted with [password].
-  factory PlainTextNote.fromJsonEncrypted(Map<String, dynamic> json, String password) => _$PlainTextNoteFromJson(json)
-    ..title = (json['title'] as String).isEmpty ? '' : EncryptionUtils().decrypt(password, json['title'] as String)
-    ..content = EncryptionUtils().decrypt(password, json['content'] as String);
+  /// Plain text note from [json] data, decrypted with [encrypter].
+  factory PlainTextNote.fromJsonEncrypted(Map<String, dynamic> json, Encrypter encrypter) =>
+      _$PlainTextNoteFromJson(json)
+        ..title = EncryptionUtils().decryptText(encrypter, (json['title'] as String?) ?? '')
+        ..content = EncryptionUtils().decryptText(encrypter, (json['content'] as String?) ?? '');
 
   /// Plain text note to JSON.
   @override
   Map<String, dynamic> toJson() => _$PlainTextNoteToJson(this);
 
   @override
-  Note encrypted(String password) => this
-    ..title = isTitleEmpty ? '' : EncryptionUtils().encrypt(password, title)
-    ..content = EncryptionUtils().encrypt(password, content);
+  Note encrypted(Encrypter encrypter) => this
+    ..title = EncryptionUtils().encryptText(encrypter, title)
+    ..content = EncryptionUtils().encryptText(encrypter, content);
 
   @ignore
   @override

@@ -38,9 +38,7 @@ Future<bool> unarchiveNote(
 
   currentNoteNotifier.value = null;
 
-  final succeeded = await ref
-      .read(notesProvider(status: NoteStatus.archived, label: currentLabelFilter).notifier)
-      .setArchived([note], false);
+  final succeeded = await ref.read(notesProvider(status: NoteStatus.archived).notifier).setArchived([note], false);
 
   if (succeeded && cancel && context.mounted) {
     SnackBarUtils().show(
@@ -72,9 +70,7 @@ Future<bool> unarchiveNotes(
     return false;
   }
 
-  final succeeded = await ref
-      .read(notesProvider(status: NoteStatus.archived, label: currentLabelFilter).notifier)
-      .setArchived(notes, false);
+  final succeeded = await ref.read(notesProvider(status: NoteStatus.archived).notifier).setArchived(notes, false);
 
   if (context.mounted) {
     exitNotesSelectionMode(context, ref, notesStatus: NoteStatus.archived);

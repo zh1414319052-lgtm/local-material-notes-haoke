@@ -163,6 +163,11 @@ class _SettingsBackupPageState extends ConsumerState<SettingsBackupPage> {
       await PreferenceKey.autoExportPassword.set(autoExportPassword);
       await PreferenceKey.autoExportEncryption.set(true);
 
+      if (AutoExportUtils().autoExportFailed) {
+        AutoExportUtils().autoExportFailed = false;
+        unawaited(AutoExportUtils().performAutoExportIfNeeded());
+      }
+
       setState(() {});
     });
   }

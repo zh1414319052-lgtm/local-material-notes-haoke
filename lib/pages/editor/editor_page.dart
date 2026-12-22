@@ -88,6 +88,12 @@ class _EditorState extends ConsumerState<EditorPage> {
     }
 
     saveDebounce?.cancel();
+    if (note.deleted) {
+      pendingNote = null;
+
+      return;
+    }
+
     save(note, widgetRef);
   }
 
@@ -193,7 +199,12 @@ class _EditorState extends ConsumerState<EditorPage> {
                   Expanded(
                     child: Column(
                       children: [
-                        TitleEditor(readOnly: readOnly, isNewNote: widget.isNewNote, onSubmitted: requestEditorFocus),
+                        TitleEditor(
+                          readOnly: readOnly,
+                          isNewNote: widget.isNewNote,
+                          onChanged: scheduleSave,
+                          onSubmitted: requestEditorFocus,
+                        ),
                         Gap(8.0),
                         Expanded(child: contentEditor),
                       ],

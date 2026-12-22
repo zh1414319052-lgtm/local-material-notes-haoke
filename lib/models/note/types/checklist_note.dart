@@ -57,14 +57,14 @@ class ChecklistNote extends Note {
   /// Checklist note from [json] data.
   factory ChecklistNote.fromJson(Map<String, dynamic> json) => _$ChecklistNoteFromJson(json);
 
-  /// Checklist note from [json] data, encrypted with [password].
-  factory ChecklistNote.fromJsonEncrypted(Map<String, dynamic> json, String password) {
-    String title = json['title'];
-    List texts = json['texts'];
+  /// Checklist note from [json] data, decrypted with [encrypter].
+  factory ChecklistNote.fromJsonEncrypted(Map<String, dynamic> json, Encrypter encrypter) {
+    final title = (json['title'] as String?) ?? '';
+    final texts = (json['texts'] as List?) ?? const [];
 
     return _$ChecklistNoteFromJson(json)
-      ..title = title.isEmpty ? '' : EncryptionUtils().decrypt(password, title)
-      ..texts = texts.isEmpty ? [] : texts.map((text) => EncryptionUtils().decrypt(password, text)).toList();
+      ..title = EncryptionUtils().decryptText(encrypter, title)
+      ..texts = texts.map((text) => EncryptionUtils().decryptText(encrypter, (text as String?) ?? '')).toList();
   }
 
   /// Checklist note to JSON.
@@ -72,10 +72,10 @@ class ChecklistNote extends Note {
   Map<String, dynamic> toJson() => _$ChecklistNoteToJson(this);
 
   @override
-  Note encrypted(String password) {
+  Note encrypted(Encrypter encrypter) {
     return this
-      ..title = isTitleEmpty ? '' : EncryptionUtils().encrypt(password, title)
-      ..texts = texts.map((text) => EncryptionUtils().encrypt(password, text)).toList();
+      ..title = EncryptionUtils().encryptText(encrypter, title)
+      ..texts = texts.map((text) => EncryptionUtils().encryptText(encrypter, text)).toList();
   }
 
   @ignore

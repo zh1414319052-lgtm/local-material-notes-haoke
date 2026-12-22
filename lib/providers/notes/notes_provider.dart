@@ -37,7 +37,7 @@ class Notes extends _$Notes {
       logger.e(exception.toString(), exception, stackTrace);
     }
 
-    final sortedNotes = notes.sorted();
+    final sortedNotes = notes.sorted(Note.comparatorFromPreferences());
 
     state = AsyncData(sortedNotes);
 
@@ -46,7 +46,7 @@ class Notes extends _$Notes {
 
   /// Sorts the notes.
   void sort() {
-    final sortedNotes = (state.value ?? []).sorted();
+    final sortedNotes = (state.value ?? []).sorted(Note.comparatorFromPreferences());
 
     state = AsyncData(sortedNotes);
   }
@@ -72,7 +72,7 @@ class Notes extends _$Notes {
       notes.addOrUpdate(editedNote);
     }
 
-    state = AsyncData(notes.sorted());
+    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
     _updateUnlabeledProvider();
 
     return true;
@@ -104,7 +104,7 @@ class Notes extends _$Notes {
       notes.remove(note);
     }
 
-    state = AsyncData(notes.sorted());
+    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
     _updateUnlabeledProvider();
     _updateLabeledProviders([...removedLabels, ...selectedLabels]);
 
@@ -127,7 +127,7 @@ class Notes extends _$Notes {
       ..removeWhere((note) => notesWhereToAdd.contains(note))
       ..addAll(notesWhereToAdd);
 
-    state = AsyncData(notes.sorted());
+    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
     _updateUnlabeledProvider();
     _updateLabeledProviders(selectedLabels);
 
@@ -154,7 +154,7 @@ class Notes extends _$Notes {
       ..removeWhere((note) => notesToToggle.contains(note))
       ..addAll(notesToToggle);
 
-    state = AsyncData(notes.sorted());
+    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
     _updateUnlabeledProvider();
 
     return true;
@@ -183,7 +183,7 @@ class Notes extends _$Notes {
       ..removeWhere((note) => notesToToggle.contains(note))
       ..addAll(notesToToggle);
 
-    state = AsyncData(notes.sorted());
+    state = AsyncData(notes.sorted(Note.comparatorFromPreferences()));
     _updateUnlabeledProvider();
 
     return true;

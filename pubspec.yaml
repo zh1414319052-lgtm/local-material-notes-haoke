@@ -4,11 +4,11 @@ repository: https://github.com/maelchiotti/LocalMaterialNotes
 
 publish_to: none
 
-version: 2.3.0+39
+version: 2.3.0-haoke.1+40
 
 environment:
   sdk: ^3.13.0
-  flutter: 3.47.9
+  flutter: ">=3.47.8"
 
 dependencies:
   after_layout: ^1.2.0
@@ -54,6 +54,7 @@ dependencies:
   parchment_delta: ^1.0.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  pointycastle: ^3.9.1
   quick_actions: ^1.1.1
   remove_markdown: ^0.0.2
   restart_app: ^1.10.2

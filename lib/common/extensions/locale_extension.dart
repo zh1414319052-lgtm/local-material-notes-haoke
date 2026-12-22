@@ -2,15 +2,10 @@ import 'dart:ui';
 
 import 'package:intl/intl.dart' as intl;
 
-import '../system_utils.dart';
-
 /// Extends the [Locale] class with some utilities functions.
 extension LocaleExtension on Locale {
-  /// Returns the text direction (RTL or LTR) according to the locale of the device (not the locale of the application).
+  /// Returns the text direction (RTL or LTR) according to this locale.
   TextDirection get textDirection {
-    final deviceLanguageCode = SystemUtils().deviceLocale.languageCode;
-    final textDirection = intl.Bidi.isRtlLanguage(deviceLanguageCode) ? TextDirection.rtl : TextDirection.ltr;
-
-    return textDirection;
+    return intl.Bidi.isRtlLanguage(languageCode) ? TextDirection.rtl : TextDirection.ltr;
   }
 }

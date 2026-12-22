@@ -9,12 +9,28 @@ import '../../../common/extensions/build_context_extension.dart';
 import '../../../common/navigation/app_bars/basic_app_bar.dart';
 import '../../../common/navigation/top_navigation.dart';
 import '../../../common/system_utils.dart';
+import '../../../common/ui/snack_bar_utils.dart';
 import '../../../common/widgets/asset.dart';
 
 /// Settings providing information about the application.
 class SettingsAboutPage extends StatelessWidget {
   /// Default constructor.
   const SettingsAboutPage({super.key});
+
+  /// Opens the Haoke Tools website in the default external browser.
+  Future<void> openHaokeTools(BuildContext context) async {
+    final uri = Uri.parse('https://haoke.org');
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) {
+        SnackBarUtils().show(context, text: context.l.snack_bar_open_link_failed);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        SnackBarUtils().show(context, text: context.l.snack_bar_open_link_failed);
+      }
+    }
+  }
 
   /// Opens the Crowdin project.
   void openCrowdin() {
@@ -66,6 +82,12 @@ class SettingsAboutPage extends StatelessWidget {
                       Text(context.l.app_tagline, style: Theme.of(context).textTheme.titleSmall),
                       Padding(padding: Paddings.vertical(8)),
                       Text(context.l.app_about(context.l.app_name)),
+                      Padding(padding: Paddings.vertical(8)),
+                      Text(
+                        context.l.app_about_community_edition,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
                     ],
                   ),
                   SettingTextTile(
@@ -95,6 +117,12 @@ class SettingsAboutPage extends StatelessWidget {
                     title: Text(context.l.settings_licence),
                     description: Text(context.l.settings_licence_description),
                     onTap: openLicense,
+                  ),
+                  SettingActionTile(
+                    icon: SettingTileIcon(Icons.public),
+                    title: Text(context.l.settings_haoke_tools),
+                    description: Text(context.l.settings_haoke_tools_description),
+                    onTap: () => openHaokeTools(context),
                   ),
                 ],
               ),

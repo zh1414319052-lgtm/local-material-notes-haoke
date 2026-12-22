@@ -11,8 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'common/actions/backup.dart';
 import 'common/constants/constants.dart';
 import 'common/enums/supported_language.dart';
+import 'common/extensions/build_context_extension.dart';
 import 'common/extensions/locale_extension.dart';
 import 'common/preferences/preference_key.dart';
+import 'common/preferences/watched_preferences.dart';
 import 'common/system_utils.dart';
 import 'common/ui/theme_utils.dart';
 import 'l10n/app_localizations/app_localizations.g.dart';
@@ -33,7 +35,7 @@ class App extends ConsumerStatefulWidget {
   ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
+class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBindingObserver {
   /// Stream of data shared from other applications.
   late StreamSubscription _stream;
 
@@ -44,6 +46,7 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
     globalRef = ref;
 
     // Read the potential data shared from other applications
@@ -78,7 +81,32 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    super.didChangeLocales(locales);
+
+    unawaited(_syncLocaleWithSystem(locales));
+  }
+
+  /// Synchronizes the application locale and shortcuts when the system primary language changes.
+  Future<void> _syncLocaleWithSystem(List<Locale>? locales) async {
+    final resolvedLocale = await SystemUtils().refreshLocale(systemLocales: locales);
+    if (!mounted) {
+      return;
+    }
+
+    ref.read(preferencesProvider.notifier).update(WatchedPreferences(locale: resolvedLocale));
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext != null && navContext.mounted) {
+        SystemUtils().setQuickActions(navContext);
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _stream.cancel();
 
     super.dispose();
@@ -125,6 +153,7 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
 
   @override
   Widget build(BuildContext context) {
+    final appLocale = ref.watch(preferencesProvider.select((preferences) => preferences.locale));
     final themeMode = ref.watch(preferencesProvider.select((preferences) => preferences.themeMode));
     final blackTheming = ref.watch(preferencesProvider.select((preferences) => preferences.blackTheming));
     final dynamicTheming = ref.watch(preferencesProvider.select((preferences) => preferences.dynamicTheming));
@@ -148,11 +177,11 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScaling)),
           child: Directionality(
-            textDirection: SystemUtils().deviceLocale.textDirection,
+            textDirection: appLocale.textDirection,
             child: FGBGNotifier(
               onEvent: onFGBGEvent,
               child: MaterialApp.router(
-                title: SystemUtils().appName,
+                onGenerateTitle: (context) => context.l.app_name,
                 routerConfig: router,
                 theme: lightTheme,
                 darkTheme: darkTheme,
@@ -163,7 +192,8 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App> {
                   FallbackLocalizationDelegate<FleatherLocalizations>(target: FleatherLocalizations.delegate),
                 ],
                 supportedLocales: SupportedLanguage.locales,
-                locale: SystemUtils().appLocale,
+                locale: appLocale,
+                localeListResolutionCallback: (_, _) => appLocale,
                 debugShowCheckedModeBanner: false,
               ),
             ),

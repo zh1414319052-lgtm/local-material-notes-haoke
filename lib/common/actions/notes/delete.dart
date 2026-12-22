@@ -40,8 +40,9 @@ Future<bool> deleteNote(
   currentNoteNotifier.value = null;
 
   final wasArchived = note.archived;
+  final labelFilter = wasArchived ? null : currentLabelFilter;
 
-  final succeeded = await ref.read(notesProvider(status: note.status, label: currentLabelFilter).notifier).setDeleted([
+  final succeeded = await ref.read(notesProvider(status: note.status, label: labelFilter).notifier).setDeleted([
     note,
   ], true);
 
@@ -72,9 +73,10 @@ Future<bool> deleteNotes(BuildContext context, WidgetRef ref, {required List<Not
   }
 
   final wereArchived = notes.first.archived;
+  final labelFilter = wereArchived ? null : currentLabelFilter;
 
   final succeeded = await ref
-      .read(notesProvider(status: notes.first.status, label: currentLabelFilter).notifier)
+      .read(notesProvider(status: notes.first.status, label: labelFilter).notifier)
       .setDeleted(notes, true);
 
   if (context.mounted) {

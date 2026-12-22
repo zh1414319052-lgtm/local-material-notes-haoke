@@ -18,6 +18,19 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+def isHaokeQa = project.hasProperty('haokeQa') && project.property('haokeQa').toString().toBoolean()
+def resolvedNdkVersion = "27.3.13750724"
+def sdkDirPath = localProperties.getProperty('sdk.dir') ?: System.getenv('ANDROID_HOME')
+if (sdkDirPath != null && !new File(sdkDirPath, "ndk/${resolvedNdkVersion}").exists()) {
+    def ndkRoot = new File(sdkDirPath, "ndk")
+    if (ndkRoot.exists() && ndkRoot.isDirectory()) {
+        def installedNdks = ndkRoot.listFiles()?.findAll { it.isDirectory() }?.collect { it.name }?.sort()
+        if (installedNdks != null && !installedNdks.isEmpty()) {
+            resolvedNdkVersion = installedNdks.find { it.startsWith("27.") } ?: installedNdks.last()
+        }
+    }
+}
+
 // Overwrite the version code
 ext.abiCodes = ['armeabi-v7a': 1, 'arm64-v8a': 2, 'x86_64': 3]
 android.applicationVariants.all { variant ->
@@ -37,7 +50,7 @@ android.applicationVariants.all { variant ->
 android {
     namespace = "com.maelchiotti.localmaterialnotes"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.3.13750724"
+    ndkVersion = resolvedNdkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -51,6 +64,10 @@ android {
 
     defaultConfig {
         applicationId "com.maelchiotti.localmaterialnotes"
+        if (isHaokeQa) {
+            applicationIdSuffix ".qa"
+            versionNameSuffix "-qa"
+        }
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -68,7 +85,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig isHaokeQa ? signingConfigs.debug : signingConfigs.release
         }
     }
 

@@ -1,13 +1,13 @@
 {
-  "app_name": "Material Notes",
+  "app_name": "质感本地笔记",
   "@app_name": {
     "description": "Name of the application."
   },
-  "app_tagline": "简单、本地、Material 设计笔记",
+  "app_tagline": "简洁、本地、Material 质感设计笔记",
   "@app_tagline": {
     "description": "Tagline of the application, shown in the about popup."
   },
-  "app_about": "{appName} 是基于文本的笔记应用程序，旨在简单，采用 Material 设计。它在本地存储笔记，并且没有任何互联网权限，因此只有您可以访问笔记。",
+  "app_about": "{appName} 是一款简洁优雅的本地 Material Design 笔记应用。所有笔记均保存在本地设备且无需网络权限，仅您本人可访问。",
   "@app_about": {
     "description": "Description of the application, shown in the about popup.",
     "placeholders": {
@@ -577,6 +577,18 @@
   "@settings_auto_export_directory_description": {
     "description": "Description of the settings tile to choose the directory where to save the automatic exports."
   },
+  "settings_auto_export_directory_default": "应用存储空间（默认）",
+  "@settings_auto_export_directory_default": {
+    "description": "Value of the settings tile to choose the directory where to save the automatic exports, when no directory was chosen and the exports are saved in the storage of the application."
+  },
+  "settings_auto_export_directory_internal_storage": "内部存储",
+  "@settings_auto_export_directory_internal_storage": {
+    "description": "Name of the internal storage of the device, shown before the path of the directory where to save the automatic exports."
+  },
+  "settings_auto_export_directory_external_storage": "外部存储",
+  "@settings_auto_export_directory_external_storage": {
+    "description": "Name of an external storage of the device (SD card, USB drive), shown before the path of the directory where to save the automatic exports."
+  },
   "settings_security": "安全",
   "@settings_security": {
     "description": "Title of the settings page regarding the security."
@@ -771,11 +783,11 @@
   "@settings_build_mode": {
     "description": "Title of the settings tile displaying the build mode of the application."
   },
-  "settings_build_mode_release": "Release",
+  "settings_build_mode_release": "正式版",
   "@settings_build_mode_release": {
     "description": "Value of the settings tile displaying the build mode if the application is built in release mode (the mode used in the stores)."
   },
-  "settings_build_mode_debug": "Debug",
+  "settings_build_mode_debug": "调试版",
   "@settings_build_mode_debug": {
     "description": "Value of the settings tile displaying the build mode if the application is built in debug mode (the mode used for development and )."
   },
@@ -839,7 +851,7 @@
   "@dialog_require_backup_title": {
     "description": "Title of the dialog to select a backup location."
   },
-  "dialog_require_backup_description": "由于您的笔记仅存储在设备本地，任何问题都可能导致笔记全部丢失。卸载应用程序也会删除您的所有笔记。\n\n选择一个备份位置将确保您始终可以检索笔记。例如，您可以在现有的“Documents”文件夹下创建一个名为“Material Notes backups”的文件夹。",
+  "dialog_require_backup_description": "由于您的笔记仅存储在设备本地，任何问题都可能导致笔记全部丢失。卸载应用程序也会删除您的所有笔记。\n\n选择一个备份位置将确保您始终可以检索笔记。例如，您可以在现有的“Documents”文件夹下创建一个名为“质感本地笔记备份”的文件夹。",
   "@dialog_require_backup_description": {
     "description": "Description of the dialog to select a backup location."
   },
@@ -1035,7 +1047,7 @@
   "@dialog_export_encryption_switch": {
     "description": "Text for the switch to toggle the encryption of the export in the dialog to manually or automatically exporting the notes as JSON."
   },
-  "dialog_export_encryption_description": "笔记的标题和内容将使用您的密码进行加密。密码应随机生成，长度恰好为 32 个字符，具有较强的强度（至少 1 个小写字母、1 个大写字母、1 个数字和 1 个特殊字符），并安全存储。",
+  "dialog_export_encryption_description": "笔记的标题和内容将使用您的密码加密。请设置至少 12 个字符的强密码（包含至少 1 个小写字母、1 个大写字母、1 个数字和 1 个特殊字符）并妥善保管。",
   "@dialog_export_encryption_description": {
     "description": "Description for the encryption feature when the switch to toggle the encryption of the export is enabled."
   },
@@ -1139,7 +1151,7 @@
   "@action_share": {
     "description": "Swipe or menu action to share a note."
   },
-  "action_share_subject": "从 Material Notes 分享了 {count} {count, plural, other{个笔记}}",
+  "action_share_subject": "从质感本地笔记分享了 {count} {count, plural, other{篇笔记}}",
   "@action_share_subject": {
     "description": "Subject of the text that is shared when multiple notes are shared at the same time.",
     "placeholders": {
@@ -1383,11 +1395,11 @@
   "@quick_action_add_checklist_note_title": {
     "description": "Title of the home screen action to add a new checklist note."
   },
-  "welcome_note_title": "欢迎使用 Material Notes！",
+  "welcome_note_title": "欢迎使用质感本地笔记！",
   "@welcome_note_title": {
     "description": "Title of the welcome note automatically created on the first run of the application."
   },
-  "welcome_note_content": "简单、本地、Material 设计笔记",
+  "welcome_note_content": "简洁、本地、Material 质感设计笔记",
   "@welcome_note_content": {
     "description": "Content of the welcome note automatically created on the first run of the application."
   },
@@ -1411,7 +1423,7 @@
   "@note_type_checklist": {
     "description": "Note with a checklist."
   },
-  "lock_page_reason_app": "解锁 Material Notes",
+  "lock_page_reason_app": "解锁质感本地笔记",
   "@lock_page_reason_app": {
     "description": "Reason for the lock screen of the application to request a system authentication."
   },
@@ -1490,5 +1502,41 @@
   "snack_bar_confirm_exiting": "再次按返回退出应用程序。",
   "@snack_bar_confirm_exiting": {
     "description": "Snack bar asking the user to confirm exiting the application by pressing back again."
+  },
+  "settings_language_system": "跟随系统",
+  "@settings_language_system": {
+    "description": "Language option that follows the system primary language."
+  },
+  "settings_language_system_subtitle": "按系统首选语言自动切换中英文",
+  "@settings_language_system_subtitle": {
+    "description": "Subtitle of the follow-system language option."
+  },
+  "snack_bar_import_invalid_file": "所选文件不是有效的备份文件。",
+  "@snack_bar_import_invalid_file": {
+    "description": "Snack bar shown when the imported JSON file is malformed or unsupported."
+  },
+  "search_hint_content": "搜索标题与正文内容",
+  "@search_hint_content": {
+    "description": "Hint text shown inside the notes search view."
+  },
+  "search_no_results": "未找到匹配的笔记",
+  "@search_no_results": {
+    "description": "Empty state text shown in the search view when no notes match the query."
+  },
+  "settings_haoke_tools": "浩科工具站",
+  "@settings_haoke_tools": {
+    "description": "Title of the About link to the Haoke Tools website."
+  },
+  "settings_haoke_tools_description": "访问 haoke.org 获取更新与更多精选工具",
+  "@settings_haoke_tools_description": {
+    "description": "Description of the About link to the Haoke Tools website."
+  },
+  "snack_bar_open_link_failed": "无法在外部浏览器中打开链接。",
+  "@snack_bar_open_link_failed": {
+    "description": "Snack bar shown when launching an external link fails."
+  },
+  "app_about_community_edition": "基于开源项目 Material Notes（原作者：Maël Chiotti，AGPL-3.0）的浩科社区体验优化版本。",
+  "@app_about_community_edition": {
+    "description": "Attribution text shown in the About dialog explaining the Haoke community-enhanced build."
   }
 }

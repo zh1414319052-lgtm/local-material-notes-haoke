@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "sourceSkill": "apk-remote-popup",
+  "editionType": "haoke_optimized",
+  "deliveryStage": "qa",
+  "publicationDeferredByUser": false,
+  "softwareId": "dcb8f16d3df318f5",
+  "productNameZh": "质感本地笔记",
+  "productNameEn": "Material Notes",
+  "deliveryDirectory": "/Volumes/Home1/D/浩科软件优化/质感本地笔记_Material Notes",
+  "targetPlatforms": ["android"],
+  "upstream": {
+    "repo": "https://github.com/maelchiotti/LocalMaterialNotes",
+    "branch": "main",
+    "tag": "v2.3.0",
+    "commit": "791e5af",
+    "versionName": "2.3.0",
+    "versionCode": 39,
+    "license": "AGPL-3.0-or-later",
+    "isGpl": true
+  },
+  "currentBuild": {
+    "versionName": "2.3.0-haoke.1-qa",
+    "formalBaseVersionName": "2.3.0-haoke.1",
+    "versionCode": 40,
+    "fatApkVersionCode": 400,
+    "applicationId": "com.maelchiotti.localmaterialnotes.qa",
+    "formalBaseApplicationId": "com.maelchiotti.localmaterialnotes",
+    "signingMode": "android-debug-qa",
+    "clientUpdaterBuiltIn": false,
+    "networkPermissionNote": "Upstream app intentionally declares zero INTERNET permission (local-only privacy invariant); confirm policy before formal updater integration."
+  },
+  "userInstructionSource": "User sent '优化该软件' with the haoke.org page screenshot of 质感本地笔记 (Material Notes, id=dcb8f16d3df318f5).",
+  "updatedAt": "2026-12-22T12:35:00+08:00"
+}

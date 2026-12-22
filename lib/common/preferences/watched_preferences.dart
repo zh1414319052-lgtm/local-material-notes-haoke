@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../system_utils.dart';
 import '../ui/theme_utils.dart';
 import 'enums/font.dart';
 import 'enums/layout.dart';
@@ -10,6 +11,7 @@ import 'preference_key.dart';
 /// Watched preferences.
 class WatchedPreferences {
   // Appearance
+  late Locale locale;
   late ThemeMode themeMode;
   late bool dynamicTheming;
   late bool blackTheming;
@@ -24,6 +26,7 @@ class WatchedPreferences {
 
   /// Watched preferences with the value passed by the argument if present, or their default value otherwise.
   WatchedPreferences({
+    Locale? locale,
     ThemeMode? themeMode,
     bool? dynamicTheming,
     bool? blackTheming,
@@ -32,6 +35,7 @@ class WatchedPreferences {
     bool? useWhiteTextDarkMode,
     Layout? layout,
   }) {
+    this.locale = locale ?? SystemUtils().appLocale;
     this.themeMode = themeMode ?? ThemeUtils().themeMode;
     this.dynamicTheming = dynamicTheming ?? PreferenceKey.dynamicTheming.preferenceOrDefault;
     this.blackTheming = blackTheming ?? PreferenceKey.blackTheming.preferenceOrDefault;

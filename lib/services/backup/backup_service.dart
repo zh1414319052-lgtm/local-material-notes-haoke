@@ -11,6 +11,7 @@ import '../../common/enums/mime_type.dart';
 import '../../common/extensions/build_context_extension.dart';
 import '../../common/extensions/date_time_extensions.dart';
 import '../../common/extensions/iterable_extension.dart';
+import '../../common/files/encryption_utils.dart';
 import '../../common/files/files_utils.dart';
 import '../../common/preferences/preference_key.dart';
 import '../../common/preferences/preferences_wrapper.dart';
@@ -44,16 +45,31 @@ class ManualBackupService {
       return false;
     }
 
-    var importedJson = jsonDecode(utf8.decode(importedFile));
+    final Object? decodedJson;
+    try {
+      decodedJson = jsonDecode(utf8.decode(importedFile));
+    } catch (exception, stackTrace) {
+      logger.e(exception.toString(), exception, stackTrace);
 
-    // If the imported JSON is just a list, it's an export from before v1. that just contains the notes list
-    if (importedJson is List) {
-      logger.w('The imported JSON file uses the old discontinued format with just the list of notes');
+      if (context.mounted) {
+        SnackBarUtils().show(context, text: context.l.snack_bar_import_invalid_file);
+      }
 
       return false;
     }
 
-    importedJson = importedJson as Map<String, dynamic>;
+    // If the imported JSON is not a map (e.g. a legacy pre-v1 list of notes), reject it cleanly
+    if (decodedJson is! Map<String, dynamic>) {
+      logger.w('The imported JSON file does not use a supported backup format');
+
+      if (context.mounted) {
+        SnackBarUtils().show(context, text: context.l.snack_bar_import_invalid_file);
+      }
+
+      return false;
+    }
+
+    final importedJson = decodedJson;
 
     if (!context.mounted) {
       return false;
@@ -64,7 +80,8 @@ class ManualBackupService {
     final labels = labelsAsJson.map((labelAsJson) => Label.fromJson(labelAsJson)).toList();
     final notesAsJson = importedJson.getList<dynamic>("notes");
     final encrypted = importedJson.tryGetBool("encrypted") ?? false;
-    final importedNotes = await _importNotes(context, notesAsJson, encrypted, labels);
+    final encryptionParameters = importedJson['encryption'];
+    final importedNotes = await _importNotes(context, notesAsJson, encrypted, encryptionParameters, labels);
     if (!importedNotes) {
       return false;
     }
@@ -74,7 +91,13 @@ class ManualBackupService {
     return true;
   }
 
-  Future<bool> _importNotes(BuildContext context, List<dynamic> notesAsJson, bool encrypted, List<Label> labels) async {
+  Future<bool> _importNotes(
+    BuildContext context,
+    List<dynamic> notesAsJson,
+    bool encrypted,
+    Object? encryptionParameters,
+    List<Label> labels,
+  ) async {
     List<Note> notes = [];
 
     for (final noteAsJson in notesAsJson) {
@@ -88,6 +111,7 @@ class ManualBackupService {
         builder: (context) => AutoExportPasswordDialog(
           title: context.l.settings_import,
           description: context.l.dialog_import_encryption_password_description,
+          validateStrength: false,
         ),
       );
 
@@ -96,29 +120,31 @@ class ManualBackupService {
       }
 
       try {
+        final encrypter = await EncryptionUtils().forImport(password, encryptionParameters);
+
         for (final noteAsJsonEncrypted in notesAsJson) {
           final noteType = NoteType.values.byNameOrNull(noteAsJsonEncrypted['type']);
 
           // If the note type is null, it's an export from before v2.0.0 when only rich text notes were available
           if (noteType == null) {
-            if (RichTextNote.isFleatherData(noteAsJsonEncrypted['content'] as String, password)) {
-              notes.add(RichTextNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+            if (RichTextNote.isFleatherData(noteAsJsonEncrypted['content'], encrypter)) {
+              notes.add(RichTextNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
             } else {
               logger.w(
                 'Imported an encrypted note without a type as a plain text note because its content is not fleather data',
               );
-              notes.add(PlainTextNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+              notes.add(PlainTextNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
             }
           } else {
             switch (noteType) {
               case NoteType.plainText:
-                notes.add(PlainTextNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+                notes.add(PlainTextNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
               case NoteType.markdown:
-                notes.add(MarkdownNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+                notes.add(MarkdownNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
               case NoteType.richText:
-                notes.add(RichTextNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+                notes.add(RichTextNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
               case NoteType.checklist:
-                notes.add(ChecklistNote.fromJsonEncrypted(noteAsJsonEncrypted, password));
+                notes.add(ChecklistNote.fromJsonEncrypted(noteAsJsonEncrypted, encrypter));
             }
           }
         }
@@ -253,8 +279,11 @@ class ManualBackupService {
     final buildNumber = SystemUtils().buildNumber;
 
     var notes = await _notesService.getAll();
+    Map<String, Object>? encryptionParameters;
     if (encrypt) {
-      notes = notes.map((note) => note.encrypted(password!)).toList();
+      final exportEncryption = await EncryptionUtils().forExport(password!);
+      encryptionParameters = exportEncryption.parameters;
+      notes = notes.map((note) => note.encrypted(exportEncryption.encrypter)).toList();
     }
 
     final labels = await _labelsService.getAll();
@@ -265,6 +294,7 @@ class ManualBackupService {
       'version': version,
       'build_number': buildNumber,
       'encrypted': encrypt,
+      'encryption': ?encryptionParameters,
       'notes': notes,
       'labels': labels,
       'preferences': preferences,

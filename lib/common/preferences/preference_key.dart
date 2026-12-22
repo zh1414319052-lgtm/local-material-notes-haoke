@@ -1,4 +1,5 @@
 import '../constants/constants.dart';
+import '../l10n/app_language_resolver.dart';
 import 'preferences_wrapper.dart';
 
 // ignore_for_file: public_member_api_docs
@@ -6,7 +7,7 @@ import 'preferences_wrapper.dart';
 /// Keys of preferences.
 enum PreferenceKey<T extends Object> {
   // Appearance
-  locale<String>('en', backup: false),
+  locale<String>(systemLocalePreferenceValue, backup: false),
   theme<String>('system'),
   dynamicTheming<bool>(true),
   blackTheming<bool>(false),

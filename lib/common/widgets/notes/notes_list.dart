@@ -56,7 +56,9 @@ class NotesList extends ConsumerWidget {
             padding: showTilesBackground ? Paddings.notesWithBackground : Paddings.fab,
             itemCount: notes.length,
             itemBuilder: (context, index) {
-              return NoteTile(note: notes[index]);
+              final note = notes[index];
+
+              return NoteTile(key: ValueKey(note.id), note: note);
             },
             separatorBuilder: (BuildContext context, int index) {
               return Padding(
@@ -71,7 +73,11 @@ class NotesList extends ConsumerWidget {
             crossAxisSpacing: Sizes.notesGridLayoutSpacing.size,
             crossAxisCount: crossAxisCount,
             itemCount: notes.length,
-            itemBuilder: (context, index) => NoteTile(note: notes[index]),
+            itemBuilder: (context, index) {
+              final note = notes[index];
+
+              return NoteTile(key: ValueKey(note.id), note: note);
+            },
           );
   }
 

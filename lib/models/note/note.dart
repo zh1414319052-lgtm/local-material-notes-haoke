@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:collection/collection.dart';
+import 'package:encrypt/encrypt.dart';
 import 'package:fleather/fleather.dart';
 import 'package:flutter_checklist/checklist.dart';
 import 'package:isar_community/isar.dart';
@@ -26,8 +27,11 @@ List<String> labelToJson(IsarLinks<Label> labels) => labels.map((label) => label
 
 /// Base class of the notes.
 sealed class Note implements Comparable<Note> {
-  /// The regex expression used to count the number of words in the content of the note.
-  final RegExp _wordsCountRegex = RegExp(r'[\w-]+');
+  /// Matches either a single CJK/Kana/Hangul character or a Unicode alphanumeric word token.
+  static final RegExp _wordsCountRegex = RegExp(
+    r'[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]|[\p{L}\p{N}_-]+',
+    unicode: true,
+  );
 
   /// The ID of the note as an [int] used by isar.
   Id get isarId => _idHash;
@@ -97,8 +101,10 @@ sealed class Note implements Comparable<Note> {
     required this.type,
   }) : assert(!(archived && deleted), 'A note cannot be archived and deleted at the same time');
 
-  /// Returns this note with the [title] and the content encrypted using the [password].
-  Note encrypted(String password);
+  /// Returns this note with the [title] and the content encrypted using [encrypter].
+  ///
+  /// Only call this on fresh note instances read for export, as it mutates the note in place.
+  Note encrypted(Encrypter encrypter);
 
   /// The status of the note.
   @ignore
@@ -191,6 +197,35 @@ sealed class Note implements Comparable<Note> {
   @Index(type: IndexType.value, caseSensitive: false)
   List<String> get titleIndexed => Isar.splitWords(title.toLowerCase());
 
+  /// Creates a comparator that reads the sort preferences once instead of on every pairwise comparison.
+  static Comparator<Note> comparatorFromPreferences() {
+    final sortMethod = SortMethod.fromPreference();
+    final sortAscending = PreferenceKey.sortAscending.preferenceOrDefault;
+
+    return (Note a, Note b) => _compareNotes(a, b, sortMethod, sortAscending);
+  }
+
+  static int _compareNotes(Note a, Note b, SortMethod sortMethod, bool sortAscending) {
+    if (a.pinned && !b.pinned) {
+      return -1;
+    } else if (!a.pinned && b.pinned) {
+      return 1;
+    }
+
+    switch (sortMethod) {
+      case SortMethod.createdDate:
+        return sortAscending ? a.createdTime.compareTo(b.createdTime) : b.createdTime.compareTo(a.createdTime);
+      case SortMethod.editedDate:
+        return sortAscending ? a.editedTime.compareTo(b.editedTime) : b.editedTime.compareTo(a.editedTime);
+      case SortMethod.title:
+        final titleComparison = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+
+        return sortAscending ? titleComparison : -titleComparison;
+      default:
+        throw Exception('The sort method is not valid: $sortMethod');
+    }
+  }
+
   /// Notes are sorted according to:
   ///   1. Their pin state.
   ///   2. The sort method chosen by the user.
@@ -199,24 +234,7 @@ sealed class Note implements Comparable<Note> {
     final sortMethod = SortMethod.fromPreference();
     final sortAscending = PreferenceKey.sortAscending.preferenceOrDefault;
 
-    if (pinned && !other.pinned) {
-      return -1;
-    } else if (!pinned && other.pinned) {
-      return 1;
-    } else {
-      switch (sortMethod) {
-        case SortMethod.createdDate:
-          return sortAscending ? createdTime.compareTo(other.createdTime) : other.createdTime.compareTo(createdTime);
-        case SortMethod.editedDate:
-          return sortAscending ? editedTime.compareTo(other.editedTime) : other.editedTime.compareTo(editedTime);
-        case SortMethod.title:
-          final titleComparison = title.toLowerCase().compareTo(other.title.toLowerCase());
-
-          return sortAscending ? titleComparison : -titleComparison;
-        default:
-          throw Exception('The sort method is not valid: $sortMethod');
-      }
-    }
+    return _compareNotes(this, other, sortMethod, sortAscending);
   }
 
   @override

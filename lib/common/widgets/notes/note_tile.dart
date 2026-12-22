@@ -9,6 +9,7 @@ import '../../../models/note/note_status.dart';
 import '../../../navigation/navigation_routes.dart';
 import '../../../providers/notifiers/notifiers.dart';
 import '../../../providers/preferences/preferences_provider.dart';
+import '../../../services/notes/notes_search.dart';
 import '../../actions/notes/pop.dart';
 import '../../actions/notes/select.dart';
 import '../../constants/paddings.dart';
@@ -25,6 +26,54 @@ import 'dismissible/archived_dismissible.dart';
 import 'dismissible/available_dismissible.dart';
 import 'dismissible/deleted_dismissible.dart';
 import 'note_tile_labels_list.dart';
+
+/// Returns a preview snippet of [preview] shifted near the first match of [terms] when it occurs far into the text.
+String buildSearchPreviewSnippet(String preview, List<String> terms) {
+  if (preview.isEmpty || terms.isEmpty) {
+    return preview;
+  }
+
+  final lowerPreview = preview.toLowerCase();
+  var earliestIndex = -1;
+  for (final term in terms) {
+    if (term.isEmpty) {
+      continue;
+    }
+    final index = lowerPreview.indexOf(term);
+    if (index != -1 && (earliestIndex == -1 || index < earliestIndex)) {
+      earliestIndex = index;
+    }
+  }
+
+  const jumpThreshold = 80;
+  const leadingContext = 30;
+  if (earliestIndex <= jumpThreshold) {
+    return preview;
+  }
+
+  var start = earliestIndex - leadingContext;
+  if (start < 0) {
+    start = 0;
+  }
+
+  // Avoid splitting a UTF-16 surrogate pair
+  if (start > 0 && start < preview.length) {
+    final codeUnit = preview.codeUnitAt(start);
+    if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
+      start--;
+    }
+  }
+
+  // Snap to a nearby line start if one exists between start and earliestIndex
+  final newlineIndex = preview.lastIndexOf('\n', earliestIndex);
+  if (newlineIndex >= start && newlineIndex < earliestIndex) {
+    start = newlineIndex + 1;
+  }
+
+  final sliced = preview.substring(start).trimLeft();
+
+  return start > 0 ? '…$sliced' : sliced;
+}
 
 /// List tile that displays the main info about a note.
 ///
@@ -211,14 +260,21 @@ class _NoteTileState extends ConsumerState<NoteTile> {
 
     // Never show the content of a note that is locked or has a locked label (checked first to skip decoding its preview)
     final requiresAuthentication = widget.note.requiresAuthentication;
-    final contentPreviewEmpty = requiresAuthentication || widget.note.isContentPreviewEmpty;
+    final contentPreview = requiresAuthentication ? '' : widget.note.contentPreview;
+    final contentPreviewEmpty = requiresAuthentication || contentPreview.isEmpty;
     // Do not show only the title and the preview content is not empty
     final showPreview = !showTitlesOnly && !contentPreviewEmpty;
     // Show only the title but the title is empty
-    final showContentInsteadOfEmptyTitle = showTitlesOnly && widget.note.isTitleEmpty;
+    final showContentInsteadOfEmptyTitle = showTitlesOnly && widget.note.isTitleEmpty && !contentPreviewEmpty;
     // In search view, do not show only the title and the preview content is not empty
     final showInSearchView = widget.search != null && showTitlesOnlyDisableInSearchView && !contentPreviewEmpty;
     final showContent = !requiresAuthentication && (showPreview || showContentInsteadOfEmptyTitle || showInSearchView);
+
+    final searchTerms = widget.search != null ? tokenizeSearchQuery(widget.search!) : const <String>[];
+    final displayedContentPreview = showContent && widget.search != null
+        ? buildSearchPreviewSnippet(contentPreview, searchTerms)
+        : contentPreview;
+    final hasVisibleLabels = enableLabels && showLabelsListOnNoteTile && widget.note.labelsVisibleSorted.isNotEmpty;
 
     var titleStyle = biggerTitles ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.titleMedium;
     titleStyle ??= TextStyle();
@@ -260,7 +316,7 @@ class _NoteTileState extends ConsumerState<NoteTile> {
                             widget.search != null
                                 ? SubstringHighlight(
                                     text: widget.note.title,
-                                    terms: widget.search?.split(' '),
+                                    terms: searchTerms,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textStyle: titleStyle,
@@ -278,24 +334,21 @@ class _NoteTileState extends ConsumerState<NoteTile> {
                           if (showContent)
                             widget.search != null
                                 ? SubstringHighlight(
-                                    text: widget.note.contentPreview,
-                                    terms: widget.search?.split(' '),
+                                    text: displayedContentPreview,
+                                    terms: searchTerms,
                                     maxLines: maximumContentPreviewLines,
                                     overflow: TextOverflow.ellipsis,
                                     textStyle: contentStyle,
                                     textStyleHighlight: contentStyleHighlighted,
                                   )
                                 : Text(
-                                    widget.note.contentPreview,
+                                    displayedContentPreview,
                                     maxLines: maximumContentPreviewLines,
                                     overflow: TextOverflow.ellipsis,
                                     style: contentStyle,
                                   ),
 
-                          if (enableLabels && showLabelsListOnNoteTile) ...[
-                            Gap(4),
-                            NoteTileLabelsList(note: widget.note),
-                          ],
+                          if (hasVisibleLabels) ...[const Gap(4), NoteTileLabelsList(note: widget.note)],
                         ],
                       ),
                     ),
@@ -353,12 +406,12 @@ class _NoteTileState extends ConsumerState<NoteTile> {
         switch (dismissDirection) {
           case DismissDirection.horizontal:
             mainDismissibleWidget = AvailableDismissible(
-              key: UniqueKey(),
+              key: ValueKey('${widget.note.id}_right'),
               swipeAction: availableSwipeActions.right,
               direction: SwipeDirection.right,
             );
             secondaryDismissibleWidget = AvailableDismissible(
-              key: UniqueKey(),
+              key: ValueKey('${widget.note.id}_left'),
               swipeAction: availableSwipeActions.left,
               direction: SwipeDirection.left,
             );
@@ -393,8 +446,14 @@ class _NoteTileState extends ConsumerState<NoteTile> {
         dismissDirection = getArchivedDismissDirection(archivedSwipeActions.right, archivedSwipeActions.left);
         switch (dismissDirection) {
           case DismissDirection.horizontal:
-            mainDismissibleWidget = ArchivedDismissible(key: UniqueKey(), direction: SwipeDirection.right);
-            secondaryDismissibleWidget = ArchivedDismissible(key: UniqueKey(), direction: SwipeDirection.left);
+            mainDismissibleWidget = ArchivedDismissible(
+              key: ValueKey('${widget.note.id}_archived_right'),
+              direction: SwipeDirection.right,
+            );
+            secondaryDismissibleWidget = ArchivedDismissible(
+              key: ValueKey('${widget.note.id}_archived_left'),
+              direction: SwipeDirection.left,
+            );
           case DismissDirection.startToEnd:
             mainDismissibleWidget = ArchivedDismissible(direction: SwipeDirection.right);
           case DismissDirection.endToStart:
@@ -420,8 +479,14 @@ class _NoteTileState extends ConsumerState<NoteTile> {
         dismissDirection = getDeletedDismissDirection(deletedSwipeActions.right, deletedSwipeActions.left);
         switch (dismissDirection) {
           case DismissDirection.horizontal:
-            mainDismissibleWidget = DeletedDismissible(key: UniqueKey(), direction: SwipeDirection.right);
-            secondaryDismissibleWidget = DeletedDismissible(key: UniqueKey(), direction: SwipeDirection.left);
+            mainDismissibleWidget = DeletedDismissible(
+              key: ValueKey('${widget.note.id}_deleted_right'),
+              direction: SwipeDirection.right,
+            );
+            secondaryDismissibleWidget = DeletedDismissible(
+              key: ValueKey('${widget.note.id}_deleted_left'),
+              direction: SwipeDirection.left,
+            );
           case DismissDirection.startToEnd:
             mainDismissibleWidget = DeletedDismissible(direction: SwipeDirection.right);
           case DismissDirection.endToStart:

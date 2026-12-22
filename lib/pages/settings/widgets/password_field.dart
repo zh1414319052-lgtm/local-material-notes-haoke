@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../common/constants/paddings.dart';
 import '../../../common/extensions/build_context_extension.dart';
 import '../../../common/extensions/string_extension.dart';
+import '../../../common/files/encryption_utils.dart';
 
-/// Text field to enter the password to use to encrypt the JSON exports.
+/// Text field to enter the password to use to encrypt or decrypt JSON exports.
 class PasswordField extends StatefulWidget {
   /// Default constructor.
   const PasswordField({
     super.key,
     this.description,
     this.secondaryDescription,
+    this.validateStrength = true,
     required this.onChanged,
     required this.onEditingComplete,
   });
@@ -20,6 +22,9 @@ class PasswordField extends StatefulWidget {
 
   /// Second paragraph of description.
   final String? secondaryDescription;
+
+  /// Whether the password must satisfy the strong-password creation rules (disabled when decrypting an import).
+  final bool validateStrength;
 
   /// Called when the password has changed.
   final void Function(String? password) onChanged;
@@ -41,6 +46,13 @@ class _PasswordFieldState extends State<PasswordField> {
   /// Controller of the password text field.
   final _passwordController = TextEditingController();
 
+  @override
+  void dispose() {
+    _passwordController.dispose();
+
+    super.dispose();
+  }
+
   /// Toggles whether to [_obscurePassword].
   void _toggleObscurePassword() {
     setState(() {
@@ -50,13 +62,15 @@ class _PasswordFieldState extends State<PasswordField> {
 
   /// Validates the [password].
   ///
-  /// The password must be exactly 32 characters long and be strong.
+  /// When [widget.validateStrength] is enabled, requires at least [EncryptionUtils.minimumPasswordLength] characters
+  /// and strong password composition.
   String? _validatePassword(String? password) {
     if (password == null || password.isEmpty) {
       return null;
     }
 
-    if (!(password.length == 32) || !password.isStrongPassword) {
+    if (widget.validateStrength &&
+        (password.length < EncryptionUtils.minimumPasswordLength || !password.isStrongPassword)) {
       return context.l.dialog_export_encryption_password_invalid;
     }
 
@@ -110,7 +124,6 @@ class _PasswordFieldState extends State<PasswordField> {
               obscureText: _obscurePassword,
               autocorrect: false,
               enableSuggestions: false,
-              maxLength: 32,
               validator: _validatePassword,
               onChanged: (_) => _onChanged(),
               onEditingComplete: _onEditingComplete,

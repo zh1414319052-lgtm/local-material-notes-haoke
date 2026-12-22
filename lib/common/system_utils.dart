@@ -17,6 +17,7 @@ import '../models/note/types/note_type.dart';
 import 'actions/notes/add.dart';
 import 'constants/constants.dart';
 import 'extensions/build_context_extension.dart';
+import 'l10n/app_language_resolver.dart';
 import 'preferences/preference_key.dart';
 
 /// System utilities.
@@ -83,43 +84,50 @@ class SystemUtils {
   /// Content of the welcome note.
   String get welcomeNoteContent => _appLocalizations.welcome_note_content;
 
-  /// Locale of the device.
-  Locale get deviceLocale {
-    final localeCodes = Platform.localeName.split('-');
-    final languageCode = localeCodes.first;
-    String? countryCode;
-    if (localeCodes.length == 2) {
-      countryCode = localeCodes[1];
-    }
+  /// Locale of the device's primary system language.
+  Locale get deviceLocale => parseDeviceLocale(WidgetsBinding.instance.platformDispatcher.locales, Platform.localeName);
 
-    return Locale.fromSubtags(languageCode: languageCode, countryCode: countryCode);
+  /// Whether the application is currently following the system primary language.
+  bool get isFollowingSystemLocale {
+    final saved = PreferenceKey.locale.preferenceOrDefault;
+
+    return saved.isEmpty || saved == systemLocalePreferenceValue;
   }
 
-  /// Locale of the application.
-  Locale get appLocale {
-    final localeCodes = PreferenceKey.locale.preferenceOrDefault.split('-');
-    final languageCode = localeCodes.first;
-    String? scriptCode;
-    if (localeCodes.length == 2) {
-      scriptCode = localeCodes[1];
-    }
-    String? countryCode;
-    if (localeCodes.length == 3) {
-      countryCode = localeCodes[2];
-    }
-
-    return Locale.fromSubtags(languageCode: languageCode, scriptCode: scriptCode, countryCode: countryCode);
-  }
+  /// Active locale of the application, resolved from the saved preference or the system primary language.
+  Locale get appLocale => resolveAppLocale(
+    preferenceValue: PreferenceKey.locale.preferenceOrDefault,
+    systemLocales: WidgetsBinding.instance.platformDispatcher.locales,
+  );
 
   /// Locale language code of the application.
   String get appLocaleLanguageCode => appLocale.languageCode;
 
+  /// Reloads the cached [AppLocalizations] after the system locales or saved preference change.
+  Future<Locale> refreshLocale({List<Locale>? systemLocales}) async {
+    final resolved = resolveAppLocale(
+      preferenceValue: PreferenceKey.locale.preferenceOrDefault,
+      systemLocales: systemLocales ?? WidgetsBinding.instance.platformDispatcher.locales,
+    );
+    _appLocalizations = await AppLocalizations.delegate.load(resolved);
+
+    return resolved;
+  }
+
+  /// Sets the application's language preference to [preferenceValue] (`'system'` or a BCP-47 locale tag).
+  Future<Locale> setLocalePreference(String preferenceValue) async {
+    if (preferenceValue == systemLocalePreferenceValue) {
+      await PreferenceKey.locale.remove();
+    } else {
+      await PreferenceKey.locale.set(preferenceValue);
+    }
+
+    return await refreshLocale();
+  }
+
   /// Sets the application's locale to [locale].
   Future<void> setLocale(Locale locale) async {
-    await PreferenceKey.locale.set(locale.toLanguageTag());
-
-    // Reset the hardcoded localizations
-    _appLocalizations = await AppLocalizations.delegate.load(appLocale);
+    await setLocalePreference(locale.toLanguageTag());
   }
 
   /// Sets `FLAG_SECURE` to `true` if the corresponding preference was enabled by the user.
