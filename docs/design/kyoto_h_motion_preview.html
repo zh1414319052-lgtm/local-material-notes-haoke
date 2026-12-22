@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>质感本地笔记 · 京都文库（方案 H）离线可交互动效原型</title>
+<style>
+@font-face { font-family:'Noto Sans SC'; src:url('file:///Users/zh/.claude/skills/ui-design-prompts/assets/local-design/NotoSansSC-VF.ttf') format('truetype'); font-weight:100 900; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  min-height:100vh; background:#EAE5D9; font-family:'Noto Sans SC',sans-serif;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; gap:14px; color:#191714;
+}
+.ctrl-bar {
+  display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  background:#FAF8F2; border:1px solid #D8D0BE; border-radius:12px; padding:8px 14px; font-size:12px;
+}
+.ctrl-bar button {
+  border:1px solid #1A3353; background:#FAF8F2; color:#1A3353; border-radius:8px; padding:5px 10px; cursor:pointer; font-weight:600;
+}
+.ctrl-bar button.on { background:#1A3353; color:#FAF7F0; }
+.phone {
+  width:360px; height:792px; border-radius:26px; overflow:hidden; position:relative;
+  background:#F7F4EC; box-shadow:0 24px 60px rgba(25,23,20,0.22); border:1px solid #D7CFBD;
+  display:flex; flex-direction:column;
+}
+.reduced * { transition-duration:0.01ms !important; animation-duration:0.01ms !important; }
+.masthead { padding:28px 18px 10px; border-bottom:1.5px solid #24211D; margin:0 16px; }
+.mh-top { display:flex; justify-content:space-between; align-items:center; }
+.mh-l { display:flex; align-items:center; gap:10px; }
+.btn-ic { background:none; border:none; cursor:pointer; padding:6px; border-radius:8px; color:#24211D; transition:transform .14s cubic-bezier(.2,0,0,1), background .14s; }
+.btn-ic:active { transform:scale(0.92); background:#EAE3D4; }
+.btn-ic svg { width:19px; height:19px; display:block; }
+.hanko { width:17px; height:17px; border:1.4px solid #C83E35; border-radius:3px; color:#C83E35; font-size:9.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+.tabs-wrap { position:relative; display:flex; gap:16px; padding:11px 18px 9px; border-bottom:1px solid #E4DEC9; }
+.tab-btn { background:none; border:none; font-size:12.5px; color:#7A7165; cursor:pointer; font-family:inherit; padding:2px 0; transition:color .2s; }
+.tab-btn.active { color:#1A3353; font-weight:700; }
+.tab-line {
+  position:absolute; bottom:0; height:2.5px; background:#1A3353; border-radius:2px;
+  transition:left .28s cubic-bezier(.22,1,.36,1), width .28s cubic-bezier(.22,1,.36,1);
+}
+.list { flex:1; overflow-y:auto; padding:12px 16px 86px; }
+.entry {
+  padding:11px 12px; border-bottom:1px solid #E4DEC9; cursor:pointer; border-radius:8px;
+  transition:background .16s, transform .18s cubic-bezier(.2,0,0,1);
+}
+.entry:active { transform:scale(0.985); background:#EFEAE0; }
+.entry.pin-box { background:#EFEAE0; border-left:3px solid #1A3353; margin-bottom:8px; border-bottom:none; }
+.chk-btn { display:inline-flex; align-items:center; gap:6px; cursor:pointer; margin:4px 10px 4px 0; font-size:12px; color:#4A443B; }
+.chk-box { width:14px; height:14px; border:1.4px solid #8A8175; border-radius:3px; display:inline-flex; align-items:center; justify-content:center; transition:all .18s cubic-bezier(.34,1.56,.64,1); }
+.chk-box.done { background:#1A3353; border-color:#1A3353; color:#FAF7F0; transform:scale(1.06); }
+.fab-group { position:absolute; right:18px; bottom:24px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; z-index:30; }
+.fab-menu { display:flex; flex-direction:column; gap:8px; align-items:flex-end; pointer-events:none; }
+.fab-sub {
+  opacity:0; transform:translateY(14px) scale(0.92);
+  background:#FAF8F2; border:1px solid #D8D0BE; color:#1A3353; border-radius:99px;
+  padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 6px 16px rgba(25,23,20,0.12);
+  transition:opacity .2s cubic-bezier(.2,0,0,1), transform .24s cubic-bezier(.22,1,.36,1);
+}
+.fab-group.open .fab-menu { pointer-events:auto; }
+.fab-group.open .fab-sub { opacity:1; transform:translateY(0) scale(1); }
+.fab-main {
+  height:48px; padding:0 18px 0 15px; border-radius:99px; border:none; cursor:pointer;
+  background:#1A3353; color:#FAF7F0; font-size:13.5px; font-weight:600; font-family:inherit;
+  display:flex; align-items:center; gap:6px; box-shadow:0 8px 20px rgba(26,51,83,0.34);
+  transition:transform .2s cubic-bezier(.2,0,0,1);
+}
+.fab-main svg { width:18px; height:18px; transition:transform .26s cubic-bezier(.22,1,.36,1); }
+.fab-group.open .fab-main svg { transform:rotate(45deg); }
+.drawer-mask {
+  position:absolute; inset:0; background:rgba(25,23,20,0.42); opacity:0; pointer-events:none; z-index:40;
+  transition:opacity .24s ease;
+}
+.drawer-mask.open { opacity:1; pointer-events:auto; }
+.drawer {
+  position:absolute; left:0; top:0; bottom:0; width:256px; background:#F5F1E8; border-right:1px solid #DCD4C3;
+  transform:translateX(-100%); transition:transform .28s cubic-bezier(.22,1,.36,1); z-index:45; padding:42px 16px;
+}
+.drawer.open { transform:translateX(0); }
+.editor-sheet {
+  position:absolute; inset:0; background:#F7F4EC; z-index:35; display:flex; flex-direction:column;
+  transform:translateX(100%); transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.editor-sheet.open { transform:translateX(0); }
+.find-drawer {
+  max-height:0; overflow:hidden; transition:max-height .24s cubic-bezier(.2,0,0,1), padding .24s;
+  background:#EFEAE0; margin:0 16px; border-radius:10px;
+}
+.find-drawer.open { max-height:60px; padding:8px 10px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="ctrl-bar">
+  <strong>京都文库（方案 H）离线可交互动效原型</strong>
+  <button id="btnReduce">减少动态效果：关</button>
+  <span>试试：切换筛选标签 / 点清单勾选 / 点「记一笔」展开 / 点条目进编辑页 / 开抽屉</span>
+</div>
+<div class="phone" id="phone">
+  <div class="masthead">
+    <div class="mh-top">
+      <div class="mh-l">
+        <button class="btn-ic" id="openDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="15" y2="18"/></svg></button>
+        <strong style="font-size:21px;letter-spacing:1px">笔记</strong>
+        <span class="hanko">本</span>
+      </div>
+      <div style="font-size:11px;color:#7A7165">离线手札 · 共 5 篇</div>
+    </div>
+  </div>
+  <div class="tabs-wrap" id="tabs">
+    <button class="tab-btn active" data-filter="all">全部</button>
+    <button class="tab-btn" data-filter="pinned">置顶</button>
+    <button class="tab-btn" data-filter="checklist">清单</button>
+    <button class="tab-btn" data-filter="markdown">Markdown</button>
+    <div class="tab-line" id="tabLine"></div>
+  </div>
+  <div class="list" id="noteList"></div>
+  <div class="fab-group" id="fabGroup">
+    <div class="fab-menu">
+      <button class="fab-sub" onclick="openEditor('新建纯文本笔记')">纯文本</button>
+      <button class="fab-sub" onclick="openEditor('新建 Markdown 笔记')">Markdown</button>
+      <button class="fab-sub" onclick="openEditor('新建清单')">清单</button>
+      <button class="fab-sub" onclick="openEditor('新建富文本笔记')">富文本</button>
+    </div>
+    <button class="fab-main" id="fabToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span id="fabTxt">记一笔</span></button>
+  </div>
+  <div class="drawer-mask" id="drawerMask"></div>
+  <div class="drawer" id="drawer">
+    <h3 style="color:#1A3353;margin-bottom:14px">质感本地笔记</h3>
+    <p style="font-size:12px;color:#6E665A;margin-bottom:18px">京都文库 · 浩科社区版</p>
+    <div style="padding:10px;border-radius:8px;background:#E6DFD0;color:#1A3353;font-weight:700;margin-bottom:8px">全部笔记</div>
+    <div style="padding:10px;color:#4A443B">归档</div>
+    <div style="padding:10px;color:#4A443B">回收站</div>
+    <div style="padding:10px;color:#4A443B">设置与检查更新</div>
+  </div>
+  <div class="editor-sheet" id="editorSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:34px 12px 10px;border-bottom:1px solid #E4DEC9">
+      <button class="btn-ic" id="closeEditor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ic" id="toggleFind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></button>
+      </div>
+    </div>
+    <div class="find-drawer" id="findDrawer">
+      <input style="width:100%;height:32px;border:1px solid #D6CEBC;border-radius:7px;padding:0 8px;background:#FAF8F2" placeholder="在笔记中查找关键词…">
+    </div>
+    <div style="padding:16px 20px;flex:1">
+      <h2 id="edTitle" style="font-size:20px;margin-bottom:10px"></h2>
+      <p style="font-size:13.5px;line-height:1.8;color:#3E3932">这里展示进入详情页的横向平滑过渡与页内查找条展开/收起动效。所有动画参数（280ms cubic-bezier(0.22,1,0.36,1) 与减少动态效果退化）将 1:1 映射进 Flutter 原栈。</p>
+    </div>
+    <div style="padding:10px 18px 20px;background:#F3EFE5;border-top:1px solid #E2DCCB;font-size:11px;color:#7A7165;display:flex;justify-content:space-between">
+      <span>字数 <strong style="color:#1A3353">128</strong> · 预计阅读 1 分钟</span><span>已自动保存</span>
+    </div>
+  </div>
+</div>
+<script>
+const notes = [
+  { title:'周末杭州西湖徒步出行清单', type:'checklist', pinned:true, items:[['充电宝与快充线',true],['便携防晒雨伞',true],['轻薄防风外套',false]], date:'今天 13:20' },
+  { title:'本地离线笔记与 PBKDF2 加密复盘', type:'markdown', pinned:true, body:'采用 10 万次 PBKDF2-HMAC-SHA256 派生密钥，后台独立线程执行…', date:'今天 11:05' },
+  { title:'家庭证件编号与银行卡备用记录', type:'plain', pinned:false, locked:true, date:'昨天' },
+  { title:'《设计心理学》第三章读书摘录', type:'rich', pinned:false, body:'好的设计第一眼就能传达可执行的操作路径…', date:'12月19日' },
+];
+let filter = 'all';
+function render() {
+  const el = document.getElementById('noteList');
+  el.innerHTML = '';
+  notes.filter(n => filter==='all' || (filter==='pinned' && n.pinned) || n.type===filter).forEach((n, idx) => {
+    const d = document.createElement('div');
+    d.className = 'entry' + (n.pinned ? ' pin-box' : '');
+    let inner = `<div style="font-weight:700;font-size:14px;margin-bottom:5px;display:flex;justify-content:space-between"><span>${n.title}</span><span style="font-size:10.5px;color:#8A8073;font-weight:400">${n.date}</span></div>`;
+    if (n.items) {
+      inner += '<div>' + n.items.map((it, i) => `<span class="chk-btn" onclick="event.stopPropagation();toggleItem(${idx},${i})"><span class="chk-box ${it[1]?'done':''}">${it[1]?'✓':''}</span>${it[0]}</span>`).join('') + '</div>';
+    } else if (n.locked) {
+      inner += `<div style="font-size:11px;color:#6E665A;background:#E8E2D4;display:inline-block;padding:3px 8px;border-radius:4px">已加密锁定 · 需验证查看</div>`;
+    } else {
+      inner += `<div style="font-size:12px;color:#595247;line-height:1.5">${n.body}</div>`;
+    }
+    d.innerHTML = inner;
+    d.onclick = () => openEditor(n.title);
+    el.appendChild(d);
+  });
+}
+function toggleItem(nIdx, iIdx) { notes[nIdx].items[iIdx][1] = !notes[nIdx].items[iIdx][1]; render(); }
+function moveLine(btn) {
+  const line = document.getElementById('tabLine');
+  line.style.left = btn.offsetLeft + 'px';
+  line.style.width = btn.offsetWidth + 'px';
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.filter;
+    moveLine(btn);
+    render();
+  };
+});
+document.getElementById('fabToggle').onclick = () => {
+  const g = document.getElementById('fabGroup');
+  g.classList.toggle('open');
+  document.getElementById('fabTxt').textContent = g.classList.contains('open') ? '收起' : '记一笔';
+};
+function openEditor(title) {
+  document.getElementById('fabGroup').classList.remove('open');
+  document.getElementById('fabTxt').textContent = '记一笔';
+  document.getElementById('edTitle').textContent = title;
+  document.getElementById('editorSheet').classList.add('open');
+}
+document.getElementById('closeEditor').onclick = () => document.getElementById('editorSheet').classList.remove('open');
+document.getElementById('toggleFind').onclick = () => document.getElementById('findDrawer').classList.toggle('open');
+document.getElementById('openDrawer').onclick = () => { document.getElementById('drawer').classList.add('open'); document.getElementById('drawerMask').classList.add('open'); };
+document.getElementById('drawerMask').onclick = () => { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerMask').classList.remove('open'); };
+document.getElementById('btnReduce').onclick = (e) => {
+  const p = document.getElementById('phone');
+  p.classList.toggle('reduced');
+  e.target.classList.toggle('on');
+  e.target.textContent = '减少动态效果：' + (p.classList.contains('reduced') ? '开' : '关');
+};
+render();
+window.addEventListener('load', () => moveLine(document.querySelector('.tab-btn.active')));
+</script>
+</body></html>

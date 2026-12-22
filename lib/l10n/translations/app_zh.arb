@@ -1091,7 +1091,7 @@
   "@button_sort_creation_date": {
     "description": "Text of the button to sort the notes list by their creation date."
   },
-  "button_sort_edition_date": "版本日期",
+  "button_sort_edition_date": "编辑日期",
   "@button_sort_edition_date": {
     "description": "Text of the button to sort the notes list by their last edition date."
   },
@@ -1852,5 +1852,92 @@
         "type": "int"
       }
     }
+  },
+  "kyoto_seal_mark": "本",
+  "@kyoto_seal_mark": {
+    "description": "Single-character red seal emblem beside the home masthead title."
+  },
+  "kyoto_masthead_subtitle": "本地离线手札 · 共 {count} 篇",
+  "@kyoto_masthead_subtitle": {
+    "description": "Editorial subtitle showing local offline status and note count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kyoto_pinned_index": "置顶索引",
+  "@kyoto_pinned_index": {
+    "description": "Section kicker for the pinned notes callout block."
+  },
+  "kyoto_count_unit": "{count} 篇",
+  "@kyoto_count_unit": {
+    "description": "Compact note count badge inside the pinned section header.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kyoto_locked_preview": "已加密锁定 · 需验证后查阅正文",
+  "@kyoto_locked_preview": {
+    "description": "Privacy placeholder pill displayed on locked note tiles without leaking body text."
+  },
+  "kyoto_fab_write": "记一笔",
+  "@kyoto_fab_write": {
+    "description": "Compact label on the primary new-note pill button."
+  },
+  "kyoto_drawer_subtitle": "京都文库 · 浩科社区版",
+  "@kyoto_drawer_subtitle": {
+    "description": "Edition subtitle shown under app name in navigation drawer."
+  },
+  "settings_check_haoke_updates": "检查浩科版更新",
+  "@settings_check_haoke_updates": {
+    "description": "Settings About tile title to manually check signed Haoke updates."
+  },
+  "settings_check_haoke_updates_description": "通过官方 Ed25519 签名通道校验新版本",
+  "@settings_check_haoke_updates_description": {
+    "description": "Settings About tile description for signed update checks."
+  },
+  "update_checking": "正在校验浩科签名更新通道…",
+  "@update_checking": {
+    "description": "Snackbar shown when user starts a manual update check."
+  },
+  "update_up_to_date": "当前已是最新浩科版本。",
+  "@update_up_to_date": {
+    "description": "Snackbar shown when no newer compatible Haoke release is published."
+  },
+  "update_check_failed": "暂无法获取浩科签名更新信息，请稍后再试。",
+  "@update_check_failed": {
+    "description": "Snackbar shown when a manual update check fails due to network or validation."
+  },
+  "update_dialog_kicker": "浩科签名更新 · ED25519 已验签",
+  "@update_dialog_kicker": {
+    "description": "Kicker label above the verified Haoke update dialog title."
+  },
+  "update_available_title": "发现浩科版更新 v{version}",
+  "@update_available_title": {
+    "description": "Dialog title showing the new verified version.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_available_default_notes": "浩科工具站已发布通过官方公钥验签的新版本，可前往下载页查看。",
+  "@update_available_default_notes": {
+    "description": "Fallback release notes text when a signed release omits notes."
+  },
+  "update_action_ignore": "忽略此版本",
+  "@update_action_ignore": {
+    "description": "Button to ignore this specific update version."
+  },
+  "update_action_later": "稍后",
+  "@update_action_later": {
+    "description": "Button to snooze this update reminder for 24 hours."
+  },
+  "update_action_download": "前往下载",
+  "@update_action_download": {
+    "description": "Button to open the verified haoke.org download page in the browser."
   }
 }

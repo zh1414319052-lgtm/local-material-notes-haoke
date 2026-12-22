@@ -7,13 +7,12 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import '../../models/label/label.dart';
 import '../../navigation/navigation_routes.dart';
 import '../../providers/labels/labels_navigation/labels_navigation_provider.dart';
-import '../constants/paddings.dart';
-import '../constants/sizes.dart';
 import '../extensions/build_context_extension.dart';
 import '../preferences/preference_key.dart';
+import '../ui/kyoto_palette.dart';
 import '../widgets/asset.dart';
 
-/// Side navigation with the drawer.
+/// Side navigation drawer styled in Kyoto Monograph Washi & Sumi-Ink.
 class SideNavigation extends ConsumerStatefulWidget {
   /// Default constructor.
   const SideNavigation({super.key});
@@ -79,10 +78,8 @@ class _SideNavigationState extends ConsumerState<SideNavigation> {
 
   /// Navigates to the route corresponding to the [newIndex].
   void navigate(int newIndex) {
-    // Close the navigation drawer
     Navigator.pop(context);
 
-    // If the new index is the same as the current one, no need to navigate
     if (index == newIndex) {
       return;
     }
@@ -103,8 +100,8 @@ class _SideNavigationState extends ConsumerState<SideNavigation> {
       } else if (newIndex == labels.length + 4) {
         context.goNamed(NavigationRoute.settings.name);
       } else if (labels.isNotEmpty) {
-        labels.forEachIndexed((index, label) {
-          if (newIndex == index + 1) {
+        labels.forEachIndexed((i, label) {
+          if (newIndex == i + 1) {
             context.goNamed(NavigationRoute.getLabelRouteName(label));
           }
         });
@@ -133,37 +130,77 @@ class _SideNavigationState extends ConsumerState<SideNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = KyotoPalette.of(context);
     final enableLabels = PreferenceKey.enableLabels.preferenceOrDefault;
     List<Label> labels = [];
     if (enableLabels) {
-      labels = ref.read(labelsNavigationProvider).value ?? [];
+      labels = ref.watch(labelsNavigationProvider).value ?? [];
     }
 
     return NavigationDrawer(
       onDestinationSelected: navigate,
       selectedIndex: index,
       children: <Widget>[
-        DrawerHeader(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
+          child: Row(
             children: [
-              Image.asset(Asset.icon.path, fit: BoxFit.fitWidth, width: Sizes.appIcon.size),
-              Padding(padding: Paddings.vertical(8)),
-              Text(context.l.app_name, style: Theme.of(context).textTheme.headlineSmall),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: Image.asset(Asset.icon.path, width: 44, height: 44, fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.l.app_name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: palette.inkPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.l.kyoto_drawer_subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: palette.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
+        Divider(indent: 20, endIndent: 20, color: palette.hairline),
+        const SizedBox(height: 6),
         NavigationDrawerDestination(
-          icon: const Icon(Icons.notes_outlined),
-          selectedIcon: const Icon(Icons.notes),
+          icon: const Icon(Icons.description_outlined),
+          selectedIcon: const Icon(Icons.description_rounded),
           label: Text(context.l.navigation_notes),
         ),
-        Divider(indent: 24, endIndent: 24),
+        Divider(indent: 20, endIndent: 20, color: palette.hairline),
         if (enableLabels) ...[
           for (final label in labels)
             NavigationDrawerDestination(
-              icon: Icon(label.pinned ? Icons.label_important_outline : Icons.label_outline, color: label.color),
-              selectedIcon: Icon(label.pinned ? Icons.label_important : Icons.label, color: label.color),
+              icon: Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(color: label.color, shape: BoxShape.circle),
+              ),
+              selectedIcon: Container(
+                width: 11,
+                height: 11,
+                margin: const EdgeInsets.symmetric(horizontal: 5.5),
+                decoration: BoxDecoration(
+                  color: label.color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: palette.indigo, width: 1.5),
+                ),
+              ),
               label: Expanded(child: Text(label.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
             ),
           NavigationDrawerDestination(
@@ -171,24 +208,25 @@ class _SideNavigationState extends ConsumerState<SideNavigation> {
             selectedIcon: VariedIcon.varied(Symbols.auto_label, fill: 1.0),
             label: Text(context.l.navigation_manage_labels_destination),
           ),
-          Divider(indent: 24, endIndent: 24),
+          Divider(indent: 20, endIndent: 20, color: palette.hairline),
         ],
         NavigationDrawerDestination(
           icon: const Icon(Icons.archive_outlined),
-          selectedIcon: const Icon(Icons.archive),
+          selectedIcon: const Icon(Icons.archive_rounded),
           label: Text(context.l.navigation_archives),
         ),
         NavigationDrawerDestination(
-          icon: const Icon(Icons.delete_outline),
-          selectedIcon: const Icon(Icons.delete),
+          icon: const Icon(Icons.delete_outline_rounded),
+          selectedIcon: const Icon(Icons.delete_rounded),
           label: Text(context.l.navigation_bin),
         ),
-        Divider(indent: 24, endIndent: 24),
+        Divider(indent: 20, endIndent: 20, color: palette.hairline),
         NavigationDrawerDestination(
           icon: const Icon(Icons.settings_outlined),
-          selectedIcon: const Icon(Icons.settings),
+          selectedIcon: const Icon(Icons.settings_rounded),
           label: Text(context.l.navigation_settings),
         ),
+        const SizedBox(height: 16),
       ],
     );
   }

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "sourceSkill": "apk-remote-popup",
   "editionType": "haoke_optimized",
-  "deliveryStage": "qa",
-  "publicationDeferredByUser": false,
+  "deliveryStage": "formal",
+  "publicationDeferredByUser": true,
   "softwareId": "dcb8f16d3df318f5",
   "productNameZh": "质感本地笔记",
   "productNameEn": "Material Notes",
@@ -20,16 +20,26 @@
     "isGpl": true
   },
   "currentBuild": {
-    "versionName": "2.3.0-haoke.2-qa",
-    "formalBaseVersionName": "2.3.0-haoke.2",
-    "versionCode": 41,
-    "fatApkVersionCode": 410,
-    "applicationId": "com.maelchiotti.localmaterialnotes.qa",
+    "versionName": "2.3.0-haoke.3",
+    "formalBaseVersionName": "2.3.0-haoke.3",
+    "versionCode": 42,
+    "fatApkVersionCode": 420,
+    "applicationId": "com.maelchiotti.localmaterialnotes",
     "formalBaseApplicationId": "com.maelchiotti.localmaterialnotes",
-    "signingMode": "android-debug-qa",
-    "clientUpdaterBuiltIn": false,
-    "networkPermissionNote": "Upstream app intentionally declares zero INTERNET permission (local-only privacy invariant); confirm policy before formal updater integration."
+    "signingMode": "shared-android-release",
+    "signingCertificateSha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
+    "apkFileName": "质感本地笔记_2.3.0-haoke.3_Android_正式版.apk",
+    "apkSizeBytes": 52945732,
+    "apkSha256": "0fc820ac5efc41ff108f5e5ee4d40a362ba7b0f992748533f7bcde2acdff0027",
+    "sourceRepository": "https://github.com/zh1414319052-lgtm/local-material-notes-haoke",
+    "sourceTag": "v2.3.0-haoke.3",
+    "clientUpdaterBuiltIn": true,
+    "clientUpdaterProtocol": "v2",
+    "clientUpdaterChannel": "stable",
+    "clientUpdaterFeedUrl": "https://haoke.org/api/client-updates/v2/Android/com.maelchiotti.localmaterialnotes/stable",
+    "clientUpdaterPublicKeyId": "haoke-updates-000ef7a45a5a58d5",
+    "uiThemeStyle": "Style H - Kyoto Monograph (京都文库 · 宣纸肌理与书卷手札)"
   },
-  "userInstructionSource": "User requested adding all 10 proposed features ('全给我加入') into the QA build of 质感本地笔记 (Material Notes, id=dcb8f16d3df318f5).",
-  "updatedAt": "2026-12-22T13:30:00+08:00"
+  "userInstructionSource": "User selected Style H ('h') via ui-design-prompts full workflow (code-rendered icon + all screens + motion + direct native Flutter restoration + formal release build & real-device test).",
+  "updatedAt": "2026-12-22T17:18:00+08:00"
 }

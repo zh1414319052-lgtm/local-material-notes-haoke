@@ -32,6 +32,7 @@ import 'providers/notifiers/notifiers.dart';
 import 'providers/preferences/preferences_provider.dart';
 import 'services/backup/auto_backup_service.dart';
 import 'services/notes/notes_service.dart';
+import 'services/updates/haoke_update_service.dart';
 import 'services/widget/home_widget_service.dart';
 
 /// MaterialNotes application.
@@ -88,6 +89,11 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBi
     }
 
     await warnIfAutoExportFailed(rootNavigatorKey.currentContext!);
+
+    final navCtx = rootNavigatorKey.currentContext;
+    if (navCtx != null && navCtx.mounted) {
+      unawaited(HaokeUpdateService().checkQuietlyOnHome(navCtx));
+    }
   }
 
   /// Handles launch actions triggered from the Android home-screen App Widgets.
@@ -153,6 +159,7 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBi
 
   @override
   void dispose() {
+    HaokeUpdateService().cancelPendingAutomaticCheck();
     WidgetsBinding.instance.removeObserver(this);
     _stream.cancel();
 
@@ -163,8 +170,13 @@ class _AppState extends ConsumerState<App> with AfterLayoutMixin<App>, WidgetsBi
   void onFGBGEvent(FGBGType value) {
     switch (value) {
       case FGBGType.background:
+        HaokeUpdateService().cancelPendingAutomaticCheck();
         lastForegroundTimestamp = DateTime.timestamp();
       case FGBGType.foreground:
+        final navCtx = rootNavigatorKey.currentContext;
+        if (navCtx != null && navCtx.mounted) {
+          unawaited(HaokeUpdateService().checkQuietlyOnHome(navCtx));
+        }
         final now = DateTime.timestamp();
 
         // Application lock

@@ -11,6 +11,7 @@ import '../../../common/navigation/top_navigation.dart';
 import '../../../common/system_utils.dart';
 import '../../../common/ui/snack_bar_utils.dart';
 import '../../../common/widgets/asset.dart';
+import '../../../services/updates/haoke_update_service.dart';
 
 /// Settings providing information about the application.
 class SettingsAboutPage extends StatelessWidget {
@@ -75,7 +76,15 @@ class SettingsAboutPage extends StatelessWidget {
                   SettingAboutTile(
                     applicationName: context.l.app_name,
                     applicationVersion: 'v$appVersion ($appBuildNumber)',
-                    applicationIcon: Image.asset(Asset.icon.path, fit: BoxFit.fitWidth, width: Sizes.appIcon.size),
+                    applicationIcon: ClipRRect(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Image.asset(
+                        Asset.icon.path,
+                        fit: BoxFit.cover,
+                        width: Sizes.appIcon.size,
+                        height: Sizes.appIcon.size,
+                      ),
+                    ),
                     applicationLegalese: context.l.settings_licence_description,
                     dialogChildren: [
                       Padding(padding: Paddings.vertical(16)),
@@ -117,6 +126,12 @@ class SettingsAboutPage extends StatelessWidget {
                     title: Text(context.l.settings_licence),
                     description: Text(context.l.settings_licence_description),
                     onTap: openLicense,
+                  ),
+                  SettingActionTile(
+                    icon: SettingTileIcon(Icons.system_update_rounded),
+                    title: Text(context.l.settings_check_haoke_updates),
+                    description: Text(context.l.settings_check_haoke_updates_description),
+                    onTap: () => HaokeUpdateService().checkManually(context),
                   ),
                   SettingActionTile(
                     icon: SettingTileIcon(Icons.public),

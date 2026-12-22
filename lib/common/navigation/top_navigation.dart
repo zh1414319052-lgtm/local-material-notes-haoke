@@ -17,7 +17,14 @@ class TopNavigation extends StatelessWidget implements PreferredSizeWidget {
   final NoteStatus? notesStatus;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize {
+    final child = appbar;
+    if (child is PreferredSizeWidget) {
+      return child.preferredSize;
+    }
+
+    return const Size.fromHeight(kToolbarHeight);
+  }
 
   @override
   Widget build(BuildContext context) {

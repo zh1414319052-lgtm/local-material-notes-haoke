@@ -68,7 +68,15 @@ class _LockPageState extends ConsumerState<LockPage> with AfterLayoutMixin<LockP
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(Asset.icon.path, fit: BoxFit.fitWidth, width: Sizes.appIconLarge.size),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(
+                    Asset.icon.path,
+                    fit: BoxFit.cover,
+                    width: Sizes.appIconLarge.size,
+                    height: Sizes.appIconLarge.size,
+                  ),
+                ),
                 Gap(32),
                 Text(l.app_name, style: Theme.of(context).textTheme.headlineMedium),
                 Gap(128),

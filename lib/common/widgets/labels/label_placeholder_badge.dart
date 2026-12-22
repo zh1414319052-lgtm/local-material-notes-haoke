@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'label_badge.dart';
+import '../../ui/kyoto_palette.dart';
 
-/// Placeholder badge for the labels.
+/// Compact overflow indicator badge (`+1`) matching Kyoto Monograph dot tags.
 class LabelPlaceholderBadge extends StatelessWidget {
-  /// A badge similar to the [LabelBadge], but with a neutral color and a [text].
+  /// Displays a muted overflow count [text].
   const LabelPlaceholderBadge({super.key, required this.text});
 
   /// The text to display in the badge.
@@ -12,11 +12,11 @@ class LabelPlaceholderBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Badge(
-      label: Text(text),
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      textColor: Theme.of(context).colorScheme.onSurface,
-      padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 8.0),
+    final palette = KyotoPalette.of(context);
+
+    return Text(
+      text.replaceAll(' ', ''),
+      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: palette.inkMuted),
     );
   }
 }

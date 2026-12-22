@@ -277,11 +277,14 @@ class _EditorState extends ConsumerState<EditorPage> {
                   ValueListenableBuilder<bool>(
                     valueListenable: _sessionController.findBarVisible,
                     builder: (context, visible, _) {
-                      if (!visible) {
-                        return const SizedBox.shrink();
-                      }
+                      final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-                      return EditorFindBar(session: _sessionController);
+                      return AnimatedSize(
+                        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: visible ? EditorFindBar(session: _sessionController) : const SizedBox.shrink(),
+                      );
                     },
                   ),
                   Expanded(

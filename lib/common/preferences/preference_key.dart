@@ -9,7 +9,7 @@ enum PreferenceKey<T extends Object> {
   // Appearance
   locale<String>(systemLocalePreferenceValue, backup: false),
   theme<String>('system'),
-  dynamicTheming<bool>(true),
+  dynamicTheming<bool>(false),
   blackTheming<bool>(false),
   appFont<String>('systemDefault'),
   editorFont<String>('systemDefault'),

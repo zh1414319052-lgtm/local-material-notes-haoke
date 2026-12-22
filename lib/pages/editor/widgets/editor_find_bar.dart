@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 
 import '../../../common/constants/paddings.dart';
 import '../../../common/extensions/build_context_extension.dart';
+import '../../../common/ui/kyoto_palette.dart';
 import '../../../common/ui/snack_bar_utils.dart';
 import '../editor_session_controller.dart';
 
@@ -62,105 +63,114 @@ class _EditorFindBarState extends State<EditorFindBar> {
       builder: (context, supportsReplace, _) {
         final showReplaceRow = _showReplace && supportsReplace;
 
-        return Material(
-          color: colorScheme.surfaceContainerLow,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    if (supportsReplace)
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: context.l.editor_find_replace_toggle,
-                        icon: Icon(_showReplace ? Icons.expand_less : Icons.expand_more),
-                        onPressed: () {
-                          setState(() {
-                            _showReplace = !_showReplace;
-                          });
-                        },
-                      ),
-                    Expanded(
-                      child: TextField(
-                        controller: _findController,
-                        autofocus: true,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          hintText: context.l.editor_find_hint,
-                          prefixIcon: const Icon(Icons.search, size: 18),
-                          prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                        ),
-                        onChanged: widget.session.setFindQuery,
-                        onSubmitted: (_) => widget.session.findNext(),
-                      ),
-                    ),
-                    ValueListenableBuilder<int>(
-                      valueListenable: widget.session.matchCount,
-                      builder: (context, total, _) {
-                        return ValueListenableBuilder<int>(
-                          valueListenable: widget.session.currentMatchIndex,
-                          builder: (context, activeIndex, _) {
-                            final label = total == 0 ? '0/0' : '${activeIndex + 1}/$total';
+        final palette = KyotoPalette.of(context);
 
-                            return Padding(
-                              padding: Paddings.horizontal(4),
-                              child: Text(
-                                label,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(color: colorScheme.onSurfaceVariant),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l.editor_find_previous,
-                      icon: const Icon(Icons.keyboard_arrow_up),
-                      onPressed: widget.session.findPrevious,
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l.editor_find_next,
-                      icon: const Icon(Icons.keyboard_arrow_down),
-                      onPressed: widget.session.findNext,
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.fl.closeButtonTooltip,
-                      icon: const Icon(Icons.close),
-                      onPressed: widget.session.closeFindBar,
-                    ),
-                  ],
-                ),
-                if (showReplaceRow) ...[
-                  const Gap(4),
+        return Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 4),
+          child: Material(
+            color: palette.pinnedContainer,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(color: palette.pinnedHairline, width: 1),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 8, 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Row(
                     children: [
-                      const Gap(40),
+                      if (supportsReplace)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: context.l.editor_find_replace_toggle,
+                          icon: Icon(_showReplace ? Icons.expand_less : Icons.expand_more),
+                          onPressed: () {
+                            setState(() {
+                              _showReplace = !_showReplace;
+                            });
+                          },
+                        ),
                       Expanded(
                         child: TextField(
-                          controller: _replaceController,
-                          textInputAction: TextInputAction.done,
+                          controller: _findController,
+                          autofocus: true,
+                          textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
-                            hintText: context.l.editor_replace_hint,
+                            hintText: context.l.editor_find_hint,
+                            prefixIcon: const Icon(Icons.search, size: 18),
+                            prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           ),
-                          onSubmitted: (_) => _replaceOne(),
+                          onChanged: widget.session.setFindQuery,
+                          onSubmitted: (_) => widget.session.findNext(),
                         ),
                       ),
-                      TextButton(onPressed: _replaceOne, child: Text(context.l.editor_replace_one)),
-                      TextButton(onPressed: _replaceAll, child: Text(context.l.editor_replace_all)),
+                      ValueListenableBuilder<int>(
+                        valueListenable: widget.session.matchCount,
+                        builder: (context, total, _) {
+                          return ValueListenableBuilder<int>(
+                            valueListenable: widget.session.currentMatchIndex,
+                            builder: (context, activeIndex, _) {
+                              final label = total == 0 ? '0/0' : '${activeIndex + 1}/$total';
+
+                              return Padding(
+                                padding: Paddings.horizontal(4),
+                                child: Text(
+                                  label,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: context.l.editor_find_previous,
+                        icon: const Icon(Icons.keyboard_arrow_up),
+                        onPressed: widget.session.findPrevious,
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: context.l.editor_find_next,
+                        icon: const Icon(Icons.keyboard_arrow_down),
+                        onPressed: widget.session.findNext,
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: context.fl.closeButtonTooltip,
+                        icon: const Icon(Icons.close),
+                        onPressed: widget.session.closeFindBar,
+                      ),
                     ],
                   ),
+                  if (showReplaceRow) ...[
+                    const Gap(4),
+                    Row(
+                      children: [
+                        const Gap(40),
+                        Expanded(
+                          child: TextField(
+                            controller: _replaceController,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              border: InputBorder.none,
+                              hintText: context.l.editor_replace_hint,
+                            ),
+                            onSubmitted: (_) => _replaceOne(),
+                          ),
+                        ),
+                        TextButton(onPressed: _replaceOne, child: Text(context.l.editor_replace_one)),
+                        TextButton(onPressed: _replaceAll, child: Text(context.l.editor_replace_all)),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );

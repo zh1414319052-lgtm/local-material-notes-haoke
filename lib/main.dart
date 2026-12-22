@@ -21,8 +21,15 @@ Future<void> main() async {
   // Keep the splash screen until all initializations are done
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  // The application is already displayed behind the system's notifications bar and navigation bar (edge-to-edge)
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(systemNavigationBarColor: Colors.transparent));
+  // Display edge-to-edge behind system status and gesture bars
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
 
   // Initialize the utilities
   await AppLogger().ensureInitialized();

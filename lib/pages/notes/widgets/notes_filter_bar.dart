@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gap/gap.dart';
 
 import '../../../common/extensions/build_context_extension.dart';
 import '../../../common/preferences/preference_key.dart';
+import '../../../common/ui/kyoto_palette.dart';
 import '../../../models/label/label.dart';
 import '../../../models/note/note.dart';
 import '../../../models/note/types/note_type.dart';
@@ -57,7 +57,7 @@ class HomeNoteFilter {
   }
 }
 
-/// Horizontal scrollable filter chip bar for one-tap filtering by note type, pinned state, and visible tags.
+/// Editorial underline-tab quick filter bar for one-tap filtering (Kyoto Monograph Style H).
 class NotesFilterBar extends ConsumerWidget {
   /// Creates a home quick filter bar.
   const NotesFilterBar({super.key, required this.filter, required this.showLabelChips, required this.onChanged});
@@ -65,68 +65,142 @@ class NotesFilterBar extends ConsumerWidget {
   /// Active filter state.
   final HomeNoteFilter filter;
 
-  /// Whether to include tag filter chips (disabled when already inside a single-tag page).
+  /// Whether to include tag filter tabs (disabled when already inside a single-tag page).
   final bool showLabelChips;
 
-  /// Called when the user changes any filter chip.
+  /// Called when the user changes any filter tab.
   final ValueChanged<HomeNoteFilter> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = KyotoPalette.of(context);
     final availableTypes = NoteType.available;
     final enableLabels = PreferenceKey.enableLabels.preferenceOrDefault;
     final labels = (showLabelChips && enableLabels)
         ? (ref.watch(labelsNavigationProvider).value ?? const <Label>[])
         : const <Label>[];
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final animDuration = reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
 
-    return SizedBox(
-      height: 48,
+    return Container(
+      height: 39,
+      decoration: BoxDecoration(
+        color: palette.canvas,
+        border: Border(bottom: BorderSide(color: palette.hairline, width: 1)),
+      ),
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
         children: [
-          FilterChip(
-            label: Text(context.l.filter_all),
+          _EditorialTab(
+            label: context.l.filter_all,
             selected: !filter.isActive,
-            visualDensity: VisualDensity.compact,
-            onSelected: (_) => onChanged(const HomeNoteFilter()),
+            palette: palette,
+            duration: animDuration,
+            onTap: () => onChanged(const HomeNoteFilter()),
           ),
-          const Gap(8),
-          FilterChip(
-            avatar: const Icon(Icons.push_pin_outlined, size: 16),
-            label: Text(context.l.filter_pinned),
+          _EditorialTab(
+            label: context.l.filter_pinned,
             selected: filter.pinnedOnly,
-            visualDensity: VisualDensity.compact,
-            onSelected: (selected) => onChanged(filter.copyWith(pinnedOnly: selected)),
+            palette: palette,
+            duration: animDuration,
+            onTap: () => onChanged(filter.copyWith(pinnedOnly: !filter.pinnedOnly)),
           ),
           if (availableTypes.length > 1)
-            for (final type in availableTypes) ...[
-              const Gap(8),
-              FilterChip(
-                avatar: Icon(type.icon, size: 16),
-                label: Text(type.title(context)),
+            for (final type in availableTypes)
+              _EditorialTab(
+                label: type.title(context),
                 selected: filter.noteType == type,
-                visualDensity: VisualDensity.compact,
-                onSelected: (selected) =>
-                    onChanged(selected ? filter.copyWith(noteType: type) : filter.copyWith(clearNoteType: true)),
+                palette: palette,
+                duration: animDuration,
+                onTap: () => onChanged(
+                  filter.noteType == type ? filter.copyWith(clearNoteType: true) : filter.copyWith(noteType: type),
+                ),
               ),
-            ],
-          for (final label in labels) ...[
-            const Gap(8),
-            FilterChip(
-              avatar: Icon(
-                label.pinned ? Icons.label_important_outline : Icons.label_outline,
-                size: 16,
-                color: label.color,
-              ),
-              label: Text(label.name),
+          for (final label in labels)
+            _EditorialTab(
+              label: label.name,
+              dotColor: label.color,
               selected: filter.labelName == label.name,
-              visualDensity: VisualDensity.compact,
-              onSelected: (selected) =>
-                  onChanged(selected ? filter.copyWith(labelName: label.name) : filter.copyWith(clearLabelName: true)),
+              palette: palette,
+              duration: animDuration,
+              onTap: () => onChanged(
+                filter.labelName == label.name
+                    ? filter.copyWith(clearLabelName: true)
+                    : filter.copyWith(labelName: label.name),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditorialTab extends StatelessWidget {
+  const _EditorialTab({
+    required this.label,
+    required this.selected,
+    required this.palette,
+    required this.duration,
+    required this.onTap,
+    this.dotColor,
+  });
+
+  final String label;
+  final bool selected;
+  final KyotoPalette palette;
+  final Duration duration;
+  final VoidCallback onTap;
+  final Color? dotColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (dotColor != null) ...[
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  AnimatedDefaultTextStyle(
+                    duration: duration,
+                    curve: Curves.easeOutCubic,
+                    style: TextStyle(
+                      fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                      fontSize: 12.6,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                      color: selected ? palette.indigo : palette.inkMuted,
+                    ),
+                    child: Text(label),
+                  ),
+                ],
+              ),
+            ),
+            AnimatedContainer(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              height: 2.4,
+              width: selected ? 26 : 0,
+              decoration: BoxDecoration(
+                color: selected ? palette.indigo : Colors.transparent,
+                borderRadius: BorderRadius.circular(1.5),
+              ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

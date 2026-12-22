@@ -1852,5 +1852,92 @@
         "type": "int"
       }
     }
+  },
+  "kyoto_seal_mark": "N",
+  "@kyoto_seal_mark": {
+    "description": "Single-character red seal emblem beside the home masthead title."
+  },
+  "kyoto_masthead_subtitle": "Offline journal · {count} {count, plural, one{note} other{notes}}",
+  "@kyoto_masthead_subtitle": {
+    "description": "Editorial subtitle showing local offline status and note count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kyoto_pinned_index": "PINNED INDEX",
+  "@kyoto_pinned_index": {
+    "description": "Section kicker for the pinned notes callout block."
+  },
+  "kyoto_count_unit": "{count} {count, plural, one{note} other{notes}}",
+  "@kyoto_count_unit": {
+    "description": "Compact note count badge inside the pinned section header.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kyoto_locked_preview": "Encrypted & locked · Authenticate to read",
+  "@kyoto_locked_preview": {
+    "description": "Privacy placeholder pill displayed on locked note tiles without leaking body text."
+  },
+  "kyoto_fab_write": "Write",
+  "@kyoto_fab_write": {
+    "description": "Compact label on the primary new-note pill button."
+  },
+  "kyoto_drawer_subtitle": "Kyoto Monograph · Haoke Edition",
+  "@kyoto_drawer_subtitle": {
+    "description": "Edition subtitle shown under app name in navigation drawer."
+  },
+  "settings_check_haoke_updates": "Check for Haoke updates",
+  "@settings_check_haoke_updates": {
+    "description": "Settings About tile title to manually check signed Haoke updates."
+  },
+  "settings_check_haoke_updates_description": "Verify new releases via official Ed25519 signed feed",
+  "@settings_check_haoke_updates_description": {
+    "description": "Settings About tile description for signed update checks."
+  },
+  "update_checking": "Checking for signed updates…",
+  "@update_checking": {
+    "description": "Snackbar shown when user starts a manual update check."
+  },
+  "update_up_to_date": "You are already on the latest version.",
+  "@update_up_to_date": {
+    "description": "Snackbar shown when no newer compatible Haoke release is published."
+  },
+  "update_check_failed": "Unable to reach the Haoke update service right now.",
+  "@update_check_failed": {
+    "description": "Snackbar shown when a manual update check fails due to network or validation."
+  },
+  "update_dialog_kicker": "HAOKE SIGNED UPDATE · ED25519 VERIFIED",
+  "@update_dialog_kicker": {
+    "description": "Kicker label above the verified Haoke update dialog title."
+  },
+  "update_available_title": "Update available: v{version}",
+  "@update_available_title": {
+    "description": "Dialog title showing the new verified version.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "update_available_default_notes": "A verified new Haoke Edition build is available on haoke.org.",
+  "@update_available_default_notes": {
+    "description": "Fallback release notes text when a signed release omits notes."
+  },
+  "update_action_ignore": "Ignore",
+  "@update_action_ignore": {
+    "description": "Button to ignore this specific update version."
+  },
+  "update_action_later": "Later",
+  "@update_action_later": {
+    "description": "Button to snooze this update reminder for 24 hours."
+  },
+  "update_action_download": "Open page",
+  "@update_action_download": {
+    "description": "Button to open the verified haoke.org download page in the browser."
   }
 }

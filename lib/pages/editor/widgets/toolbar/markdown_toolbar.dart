@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../common/extensions/build_context_extension.dart';
+import '../../../../common/ui/kyoto_palette.dart';
 
 /// Compact horizontal Markdown formatting toolbar displayed above the keyboard while editing a Markdown note.
 class MarkdownToolbar extends StatelessWidget {
@@ -70,12 +71,12 @@ class MarkdownToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final palette = KyotoPalette.of(context);
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        border: Border(top: BorderSide(color: colorScheme.outlineVariant, width: 0.5)),
+        color: palette.toolbarSurface,
+        border: Border(top: BorderSide(color: palette.hairline, width: 1)),
       ),
       height: 44,
       child: SingleChildScrollView(
